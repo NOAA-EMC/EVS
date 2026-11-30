@@ -314,7 +314,7 @@ if VERIF_CASE == 'snowfall':
     elif STEP == 'stats':
         if job_type == 'reformat':
             if not f'job{njob}' in cutil.get_completed_jobs(os.path.join(RESTART_DIR, COMPLETED_JOBS_DIR), job_type=job_type):
-                if OBS_ACC is not None and fcst_avail:
+                if OBS_ACC == ACC and fcst_avail:
                     job_cmd_list_iterative.append(
                         f'{metplus_launcher} -c {machine_conf} '
                         + f'-c {MET_PLUS_CONF}/'
@@ -345,7 +345,7 @@ if VERIF_CASE == 'snowfall':
                     )
         if job_type == 'generate':
             if not f'job{njob}' in cutil.get_completed_jobs(os.path.join(RESTART_DIR, COMPLETED_JOBS_DIR), job_type=job_type):
-                if OBS_ACC is not None and fcst_avail:
+                if OBS_ACC == ACC and fcst_avail:
                     job_cmd_list.append(
                         f'{metplus_launcher} -c {machine_conf} '
                         + f'-c {MET_PLUS_CONF}/'
