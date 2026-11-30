@@ -297,7 +297,7 @@ if [ -s $DCOMROOT/$INITDATE/validation_data/marine/argo/atlantic_ocean/${INITDAT
 	export err=$?; err_chk
 	if [ "$file_check_indian" -eq 0 ]; then
 		echo "$DCOMROOT/$INITDATE/validation_data/marine/argo/indian_ocean/${INITDATE}_prof.nc is valid."
-	elif [ "$file_check_indian" -eq 1 ]; then
+	elif [ "$file_check_atlantic" -eq 1 ]; then
 		echo "WARNING: Corrupted validation file: $DCOMROOT/$INITDATE/validation_data/marine/argo/indian_ocean/${INITDATE}_prof.nc is corrupted for valid date ${INITDATE}. METplus will skip $DCOMROOT/$INITDATE/validation_data/marine/argo/indian_ocean/${INITDATE}_prof.nc and not run."
 	fi
 	
@@ -306,7 +306,7 @@ if [ -s $DCOMROOT/$INITDATE/validation_data/marine/argo/atlantic_ocean/${INITDAT
 	export err=$?; err_chk
 	if [ "$file_check_pacific" -eq 0 ]; then
 		echo "$DCOMROOT/$INITDATE/validation_data/marine/argo/pacific_ocean/${INITDATE}_prof.nc is valid."
-	elif [ "$file_check_pacific" -eq 1 ]; then
+	elif [ "$file_check_atlantic" -eq 1 ]; then
 		echo "WARNING: Corrupted validation file: $DCOMROOT/$INITDATE/validation_data/marine/argo/pacific_ocean/${INITDATE}_prof.nc is corrupted for valid date ${INITDATE}. METplus will skip $DCOMROOT/$INITDATE/validation_data/marine/argo/pacific_ocean/${INITDATE}_prof.nc and not run."
 
 	fi
