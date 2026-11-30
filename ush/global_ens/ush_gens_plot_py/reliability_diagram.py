@@ -196,7 +196,59 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
             logger.error(error_string)
             raise ValueError(error_string)
 
+    requested_thresh_symbol, requested_thresh_letter = list(
+        zip(*[plot_util.format_thresh(t) for t in thresh])
+    )
+    symbol_found = False
+    for opt in ['>=', '>', '==','!=','<=', '<']:
+        if any(opt in t for t in requested_thresh_symbol):
+            if all(opt in t for t in requested_thresh_symbol):
+                symbol_found = True
+                opt_letter = requested_thresh_letter[0][:2]
+                break
+            else:
+                e = ("FATAL ERROR: Threshold operands do not match among all requested"
+                    + f" thresholds.")
+                logger.error(e)
+                logger.error("Quitting ...")
+                raise ValueError(e+"\nQuitting ...")
+    if not symbol_found:
+        e = "FATAL ERROR: None of the requested thresholds contain a valid symbol."
+        logger.error(e)
+        logger.error("Quitting ...")
+        raise ValueError(e+"\nQuitting ...")
 
+    df_thresh_symbol, df_thresh_letter = list(
+        zip(*[plot_util.format_thresh(t) for t in df['OBS_THRESH']])
+    )
+    df['FCST_THRESH_SYMBOL'] = df_thresh_symbol
+    df['FCST_THRESH_VALUE'] = [str(item)[2:] for item in df_thresh_letter]
+    df['FCST_THRESH_LETTER'] =df_thresh_letter
+    requested_thresh_value = [
+        str(item)[2:] for item in requested_thresh_letter
+    ]
+    df = df[df['FCST_THRESH_SYMBOL'].isin(requested_thresh_symbol)]
+    thresholds_removed = (
+        np.array(requested_thresh_symbol)[
+            ~np.isin(requested_thresh_symbol, df['FCST_THRESH_SYMBOL'])
+        ]
+    )
+    requested_thresh_symbol = (
+        np.array(requested_thresh_symbol)[
+            np.isin(requested_thresh_symbol, df['FCST_THRESH_SYMBOL'])
+        ]
+    )
+    if thresholds_removed.size > 0:
+        thresholds_removed_string = ', '.join(thresholds_removed)
+        if len(thresholds_removed) > 1:
+            warning_string = (f"{thresholds_removed_string} thresholds were"
+                              + f" not found and will not be plotted.")
+        else:
+            warning_string = (f"{thresholds_removed_string} threshold was"
+                              + f" not found and will not be plotted.")
+        logger.warning(warning_string)
+        logger.warning("Continuing ...")    
+        
     # Remove from model_list the models that don't exist in the dataframe
     cols_to_keep = [
         str(model)
@@ -223,7 +275,7 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
         logger.info("========================================")
         return None
 
-    group_by = ['MODEL']
+    group_by = ['MODEL','FCST_THRESH_LETTER']
     if sample_equalization:
         df, bool_success = plot_util.equalize_samples(logger, df, group_by)
         if not bool_success:
@@ -248,12 +300,6 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
     # No-skill line
     pfcst = df_avg[[f'THRESH_{i}' for i in range(1, 11)]]
     no_skill = (pfcst + climo + 0.05) / 2
-
-    # find the width for the sample number bar plot
-    models = df_aggregated.index.tolist()
-    # Dynamically identify models
-    n_models = len(models)
-    width = 0.1 / n_models
 
     models_renamed = []
     count_renamed = 1
@@ -308,6 +354,9 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
         model_colors.get_color_dict(name) for name in models_renamed
     ]    
 
+    # Find the bar width for sample number histogram plot 
+    n_models = len(mod_setting_dicts)
+    width = 0.1 / n_models
 
     # Plot data
     logger.info("Begin plotting ...")
@@ -333,286 +382,290 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
                 units = 'm_snow'
     if units == '-':
         units = ''
-    
-    fig, ax = plt.subplots(figsize=(10,12))
-    axins = inset_axes(ax, width="40%", height="22%",loc='upper left',
+
+
+    for fcst_thresh in obs_freq.index.get_level_values('FCST_THRESH_LETTER').unique():
+        fig, ax = plt.subplots(figsize=(10,12))
+        axins = inset_axes(ax, width="40%", height="22%",loc='upper left',
                         bbox_to_anchor=(0.06, -0.03, 1, 1),
                         bbox_transform=ax.transAxes)
-    for m in range(len(mod_setting_dicts)):
-        if model_list[m] in model_colors.model_alias:
-            model_plot_name = (
+        for m in range(len(mod_setting_dicts)):
+           if model_list[m] in model_colors.model_alias:
+              model_plot_name = (
                 model_colors.model_alias[model_list[m]]['plot_name']
+              )
+           else:
+              model_plot_name = model_list[m]
+           x_vals = np.arange(0.05,1.05,0.1)
+           #y_vals = obs_freq.loc[str(model_list[m]), 'THRESH_1':'THRESH_10']
+           y_vals = obs_freq.loc[(model_list[m], fcst_thresh),'THRESH_1':'THRESH_10']
+           ax.plot(
+                    x_vals, y_vals, marker='.', c=mod_setting_dicts[m]['color'], 
+                    mew=2., figure=fig, ms=8, 
+                    ls=mod_setting_dicts[m]['linestyle'], 
+                    lw=2,label=str(model_list[m])+str(fcst_thresh)
             )
-        else:
-            model_plot_name = model_list[m]
-        x_vals = np.arange(0.05,1.05,0.1)
-        y_vals = obs_freq.loc[str(model_list[m]), 'THRESH_1':'THRESH_10']
-        ax.plot(
-            x_vals, y_vals, marker='.', c=mod_setting_dicts[m]['color'], 
-            mew=2., figure=fig, ms=8, 
-            ls=mod_setting_dicts[m]['linestyle'], 
-            lw=2,label=str(model_list[m])
-        )
 
-        counts = sample_num.loc[str(model_list[m]), 'THRESH_1':'THRESH_10']
-        offset = (m - (n_models - 1) / 2) * width
-        axins.bar(x_vals + offset, counts, width=width,color=mod_setting_dicts[m]['color'])
-    axins.set_xlabel('Forecast Frequency', fontsize=11,labelpad=2)
-    axins.set_ylabel('Samples', fontsize=11, labelpad=2)
-    axins.set_xlim(0, 1)
-    axins.tick_params(axis='both', labelsize=9,direction='in',pad=1)
-    axins.set_xticks(np.arange(0,1.1,0.1))
-    axins.set_ylim(0, max(counts) * 1.1)
-    axins.ticklabel_format(axis='y',style='sci',scilimits=(0, 0),useMathText=True)
-    # Scientific notation exponent font size
-    axins.yaxis.get_offset_text().set_fontsize(9)
+           counts = sample_num.loc[(model_list[m],fcst_thresh), 'THRESH_1':'THRESH_10']
+           offset = (m - (n_models - 1) / 2) * width
+           axins.bar(x_vals + offset, counts, width=width,color=mod_setting_dicts[m]['color'])
+        axins.set_xlabel('Forecast Frequency', fontsize=11,labelpad=2)
+        axins.set_ylabel('Samples', fontsize=11, labelpad=2)
+        axins.set_xlim(0, 1)
+        axins.tick_params(axis='both', labelsize=9,direction='in',pad=1)
+        axins.set_xticks(np.arange(0,1.1,0.1))
+        axins.set_ylim(0, max(counts) * 1.1)
+        axins.ticklabel_format(axis='y',style='sci',scilimits=(0, 0),useMathText=True)
+        # Scientific notation exponent font size
+        axins.yaxis.get_offset_text().set_fontsize(9)
 
-    #Add the perfect reliability line
-    ax.plot([0, 1], [0, 1],color='black',linestyle='--',linewidth=0.8, label='_nolegend_')
-    ax.text(0.98, 0.98,'Pefect Reliability',color='k',fontsize=12,rotation=45,
+        #Add the perfect reliability line
+        ax.plot([0, 1], [0, 1],color='black',linestyle='--',linewidth=0.8, label='_nolegend_')
+        ax.text(0.98, 0.98,'Pefect Reliability',color='k',fontsize=12,rotation=45,
             rotation_mode='anchor',ha='right', va='top')
-    # Add climatology reference lines
-    ax.axhline(y=climo, color='red', linestyle='--',label='_nolegend_')
-    ax.text(1.0, climo,'No Resolusion',color='k',fontsize=12,ha='right', va='bottom')
-    #Add the no skill line
-    y_start = no_skill.loc[str(model_list[m]), 'THRESH_1']
-    y_end = no_skill.loc[str(model_list[m]), 'THRESH_10']
-    noskill_slope = (y_end - y_start) / (0.95 - 0.05)
-    x_noskill_vals = np.arange(0, 1.01, 0.1)
-    y_noskill_vals = y_start + noskill_slope * (x_noskill_vals - 0.05)
-    ax.plot(x_noskill_vals, y_noskill_vals,color='red',linestyle='-.',linewidth=0.8, label='_nolegend_')
-    angle = np.degrees(np.arctan(noskill_slope))
-    ax.text(1.0, y_noskill_vals[-1],'No Skill',color='k',fontsize=12,rotation=angle,
+        # Add climatology reference lines
+        ax.axhline(y=climo, color='red', linestyle='--',label='_nolegend_')
+        ax.text(1.0, climo,'No Resolusion',color='k',fontsize=12,ha='right', va='bottom')
+        #Add the no skill line
+        y_start = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_1']
+        y_end = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_10']
+        noskill_slope = (y_end - y_start) / (0.95 - 0.05)
+        x_noskill_vals = np.arange(0, 1.01, 0.1)
+        y_noskill_vals = y_start + noskill_slope * (x_noskill_vals - 0.05)
+        ax.plot(x_noskill_vals, y_noskill_vals,color='red',linestyle='-.',linewidth=0.8, label='_nolegend_')
+        angle = np.degrees(np.arctan(noskill_slope))
+        ax.text(1.0, y_noskill_vals[-1],'No Skill',color='k',fontsize=12,rotation=angle,
             rotation_mode='anchor',ha='right', va='bottom')
 
 
-    # Configure axis ticks
-    xticks_min = 0
-    xticks_max = 1
-    incr = .1
-    xticks = [
-        x_val for x_val in np.arange(xticks_min, xticks_max+incr, incr)
-    ] 
-    xtick_labels = [f'{xtick:.1f}' for xtick in xticks]
-    ax.set_xlim(xticks_min, xticks_max)
-    yticks_min = 0.
-    yticks_max = 1.
-    yticks = [
-        y_val for y_val in np.arange(yticks_min, yticks_max+incr, incr)
-    ] 
-    ytick_labels = [f'{ytick:.1f}' for ytick in yticks]
-    ax.set_ylim(yticks_min, yticks_max)
-    ax.set_aspect('equal', adjustable='box')
-    var_long_name_key = df['FCST_VAR'].tolist()[0]
-    if str(var_long_name_key).upper() == 'HGT':
-        if str(df['OBS_VAR'].tolist()[0]).upper() in ['CEILING']:
-            var_long_name_key = 'HGTCLDCEIL'
-        elif str(df['OBS_VAR'].tolist()[0]).upper() in ['HPBL']:
-            var_long_name_key = 'HPBL'
-    var_long_name = variable_translator[var_long_name_key]
-    metrics_using_var_units = [
-        'BCRMSE','RMSE','BIAS','ME','FBAR','OBAR','MAE','FBAR_OBAR',
-        'SPEED_ERR','DIR_ERR','RMSVE','VDIFF_SPEED','VDIF_DIR','SPREAD',
-        'FBAR_OBAR_SPEED','FBAR_OBAR_DIR','FBAR_SPEED','FBAR_DIR'
-    ]
-    ax.set_ylabel('Observation Frequency',fontsize=16)
-    ax.set_xlabel('Forecast Frequency', fontsize=16) 
-    ax.set_xticklabels(xtick_labels,fontsize=12)
-    ax.set_yticklabels(ytick_labels,fontsize=12)
-    ax.set_yticks(yticks)
-    ax.set_xticks(xticks)
-    ax.tick_params(
-        labelleft=True, labelright=False, labelbottom=True, labeltop=False
-    )
-    ax.tick_params(
-        left=False, labelleft=False, labelright=False, labelbottom=False, 
-        labeltop=False, which='minor', pad=15
-    )
+        # Configure axis ticks
+        xticks_min = 0
+        xticks_max = 1
+        incr = .1
+        xticks = [
+            x_val for x_val in np.arange(xticks_min, xticks_max+incr, incr)
+        ] 
+        xtick_labels = [f'{xtick:.1f}' for xtick in xticks]
+        ax.set_xlim(xticks_min, xticks_max)
+        yticks_min = 0.
+        yticks_max = 1.
+        yticks = [
+            y_val for y_val in np.arange(yticks_min, yticks_max+incr, incr)
+        ] 
+        ytick_labels = [f'{ytick:.1f}' for ytick in yticks]
+        ax.set_ylim(yticks_min, yticks_max)
+        ax.set_aspect('equal', adjustable='box')
+        var_long_name_key = df['FCST_VAR'].tolist()[0]
+        if str(var_long_name_key).upper() == 'HGT':
+            if str(df['OBS_VAR'].tolist()[0]).upper() in ['CEILING']:
+                var_long_name_key = 'HGTCLDCEIL'
+            elif str(df['OBS_VAR'].tolist()[0]).upper() in ['HPBL']:
+                var_long_name_key = 'HPBL'
+        var_long_name = variable_translator[var_long_name_key]
+        metrics_using_var_units = [
+            'BCRMSE','RMSE','BIAS','ME','FBAR','OBAR','MAE','FBAR_OBAR',
+            'SPEED_ERR','DIR_ERR','RMSVE','VDIFF_SPEED','VDIF_DIR','SPREAD',
+            'FBAR_OBAR_SPEED','FBAR_OBAR_DIR','FBAR_SPEED','FBAR_DIR'
+        ]
+        ax.set_ylabel('Observation Frequency',fontsize=16)
+        ax.set_xlabel('Forecast Frequency', fontsize=16) 
+        ax.set_xticklabels(xtick_labels,fontsize=12)
+        ax.set_yticklabels(ytick_labels,fontsize=12)
+        ax.set_yticks(yticks)
+        ax.set_xticks(xticks)
+        ax.tick_params(
+            labelleft=True, labelright=False, labelbottom=True, labeltop=False
+        )
+        ax.tick_params(
+            left=False, labelleft=False, labelright=False, labelbottom=False, 
+            labeltop=False, which='minor', pad=15
+        )
 
-    ax.legend(loc='upper center', fontsize=14, framealpha=1, 
-        bbox_to_anchor=(0.5, -0.08), ncol=3, frameon=True, numpoints=1, 
-        borderpad=.8, labelspacing=1., columnspacing=3., handlelength=3., 
-        handletextpad=.4, borderaxespad=.5) 
+        ax.legend(loc='upper center', fontsize=14, framealpha=1, 
+            bbox_to_anchor=(0.5, -0.08), ncol=3, frameon=True, numpoints=1, 
+            borderpad=.8, labelspacing=1., columnspacing=3., handlelength=3., 
+            handletextpad=.4, borderaxespad=.5) 
 
-    ax.grid(
-        visible=True, which='major', axis='both', alpha=.35, linestyle='--', 
-        linewidth=.5, c='black', zorder=0
-    )
+        ax.grid(
+            visible=True, which='major', axis='both', alpha=.35, linestyle='--', 
+            linewidth=.5, c='black', zorder=0
+        )
 
 
-    # Title
-    domain = df['VX_MASK'].tolist()[0]
-    var_savename = df['FCST_VAR'].tolist()[0]
-    if domain in list(domain_translator.keys()):
-        domain_string = domain_translator[domain]
-    else:
-        domain_string = domain
-    date_hours_string = plot_util.get_name_for_listed_items(
-        [f'{date_hour:02d}' for date_hour in date_hours],
-        ', ', '', 'Z', 'and ', ''
-    )
-    '''
-    date_hours_string = ' '.join([
-        f'{date_hour:02d}Z,' for date_hour in date_hours
-    ])
-    '''
-    date_start_string = date_range[0].strftime('%d %b %Y')
-    date_end_string = date_range[1].strftime('%d %b %Y')
-    if str(level).upper() in ['CEILING', 'TOTAL', 'PBL']:
-        if str(level).upper() == 'CEILING':
-            level_string = ''
-            level_savename = ''
-        elif str(level).upper() == 'TOTAL':
-            level_string = 'Total '
-            level_savename = ''
-        elif str(level).upper() == 'PBL':
-            level_string = ''
-            level_savename = ''
-    elif str(verif_type).lower() in ['pres', 'upper_air', 'raob'] or 'P' in str(level):
-        if 'P' in str(level):
-            if str(level).upper() == 'P90-0':
-                level_string = f'Mixed-Layer '
-                level_savename = f'ML'
-            else:
-                level_num = level.replace('P', '')
-                level_string = f'{level_num} hPa '
-                level_savename = f'{level_num}MB_'
-        elif str(level).upper() == 'L0':
-            level_string = f'Surface-Based '
-            level_savename = f'SB'
+        # Title
+        domain = df['VX_MASK'].tolist()[0]
+        var_savename = df['FCST_VAR'].tolist()[0]
+        if domain in list(domain_translator.keys()):
+            domain_string = domain_translator[domain]
         else:
-            level_string = ''
-            level_savename = ''
-    elif (str(verif_type).lower() 
-            in ['sfc', 'conus_sfc', 'polar_sfc', 'mrms', 'metar']):
-        if 'Z' in str(level):
-            if str(level).upper() == 'Z0':
-                if str(var_long_name_key).upper() in ['MLSP', 'MSLET', 'MSLMA', 'PRMSL']:
-                    level_string = ''
-                    level_savename = ''
+            domain_string = domain
+        date_hours_string = plot_util.get_name_for_listed_items(
+            [f'{date_hour:02d}' for date_hour in date_hours],
+            ', ', '', 'Z', 'and ', ''
+        )
+        '''
+        date_hours_string = ' '.join([
+            f'{date_hour:02d}Z,' for date_hour in date_hours
+        ])
+        '''
+        date_start_string = date_range[0].strftime('%d %b %Y')
+        date_end_string = date_range[1].strftime('%d %b %Y')
+        if str(level).upper() in ['CEILING', 'TOTAL', 'PBL']:
+            if str(level).upper() == 'CEILING':
+                level_string = ''
+                level_savename = ''
+            elif str(level).upper() == 'TOTAL':
+                level_string = 'Total '
+                level_savename = ''
+            elif str(level).upper() == 'PBL':
+                level_string = ''
+                level_savename = ''
+        elif str(verif_type).lower() in ['pres', 'upper_air', 'raob'] or 'P' in str(level):
+            if 'P' in str(level):
+                if str(level).upper() == 'P90-0':
+                    level_string = f'Mixed-Layer '
+                    level_savename = f'ML'
                 else:
-                    level_string = 'Surface '
-                    level_savename = 'SFC_'
+                    level_num = level.replace('P', '')
+                    level_string = f'{level_num} hPa '
+                    level_savename = f'{level_num}MB_'
+            elif str(level).upper() == 'L0':
+                level_string = f'Surface-Based '
+                level_savename = f'SB'
             else:
-                level_num = level.replace('Z', '')
-                if var_savename in ['TSOIL', 'SOILW']:
-                    level_string = f'{level_num}-cm '
-                    level_savename = f'{level_num}CM_'
+                level_string = ''
+                level_savename = ''
+        elif (str(verif_type).lower() 
+                in ['sfc', 'conus_sfc', 'polar_sfc', 'mrms', 'metar']):
+            if 'Z' in str(level):
+                if str(level).upper() == 'Z0':
+                    if str(var_long_name_key).upper() in ['MLSP', 'MSLET', 'MSLMA', 'PRMSL']:
+                        level_string = ''
+                        level_savename = ''
+                    else:
+                        level_string = 'Surface '
+                        level_savename = 'SFC_'
                 else:
-                    level_string = f'{level_num}-m '
-                    level_savename = f'{level_num}M_'
-        elif 'L' in str(level) or 'A' in str(level):
-            level_string = ''
-            level_savename = ''
+                    level_num = level.replace('Z', '')
+                    if var_savename in ['TSOIL', 'SOILW']:
+                        level_string = f'{level_num}-cm '
+                        level_savename = f'{level_num}CM_'
+                    else:
+                        level_string = f'{level_num}-m '
+                        level_savename = f'{level_num}M_'
+            elif 'L' in str(level) or 'A' in str(level):
+                level_string = ''
+                level_savename = ''
+            else:
+                level_string = f'{level} '
+                level_savename = f'{level}_'
+        elif str(verif_type).lower() in ['ccpa']:
+            if 'A' in str(level):
+                level_num = level.replace('A', '')
+                level_string = f'{level_num}-hour '
+                level_savename = f'{level_num}H_'
+            else:
+                level_string = f''
+                level_savename = f''
         else:
             level_string = f'{level} '
             level_savename = f'{level}_'
-    elif str(verif_type).lower() in ['ccpa']:
-        if 'A' in str(level):
-            level_num = level.replace('A', '')
-            level_string = f'{level_num}-hour '
-            level_savename = f'{level_num}H_'
+        if var_savename == 'ICEC_Z0_mean':
+            level_string = ''
+        thresholds_phrase=fcst_thresh    
+        #thresholds_phrase = ', '.join([
+        #    f'{opt}{thresh_label}' for thresh_label in thresh_labels
+        #])
+        thresholds_save_phrase=fcst_thresh
+        #thresholds_save_phrase = ''.join([
+        #    f'{opt_letter}{thresh_label}' 
+        #    for thresh_label in requested_thresh_labels
+        #])
+        thresholds_string = f'Forecast Thresholds {thresholds_phrase}'
+        title1 = f'Reliability Diagram'
+        if interp_pts and '' not in interp_pts:
+            title1+=f' {interp_pts_string}'
+        if not units:
+            title2 = (f'{level_string}{var_long_name} (unitless), {domain_string}')
         else:
-            level_string = f''
-            level_savename = f''
-    else:
-        level_string = f'{level} '
-        level_savename = f'{level}_'
-    if var_savename == 'ICEC_Z0_mean':
-        level_string = ''
-    #thresholds_phrase = ', '.join([
-    #    f'{opt}{thresh_label}' for thresh_label in thresh_labels
-    #])
-    #thresholds_save_phrase = ''.join([
-    #    f'{opt_letter}{thresh_label}' 
-    #    for thresh_label in requested_thresh_labels
-    #])
-    #thresholds_string = f'Forecast Thresholds {thresholds_phrase}'
-    title1 = f'Reliability Diagram'
-    if interp_pts and '' not in interp_pts:
-        title1+=f' {interp_pts_string}'
-    if not units:
-        title2 = (f'{level_string}{var_long_name} (unitless), {domain_string}')
-    else:
-        title2 = (f'{level_string}{var_long_name} ({units}), {domain_string}')
-    title3 = (f'{str(date_type).capitalize()} {date_hours_string} '
-              + f'{date_start_string} to {date_end_string}, {frange_string}')
-    title_center = '\n'.join([title1, title2, title3])
-    ax.set_title(title_center, loc=plotter.title_loc, fontsize=16) 
-    #ax.set_title(title1, loc=plotter.title_loc)
-    logger.info("... Plotting complete.")
+            title2 = (f'{level_string}{var_long_name} ({units}), {domain_string}')
+        title3 = (f'{str(date_type).capitalize()} {date_hours_string} '
+                  + f'{date_start_string} to {date_end_string}, {frange_string}')
+        title_center = '\n'.join([title1, title2, title3,thresholds_string])
+        ax.set_title(title_center, loc=plotter.title_loc, fontsize=16) 
+        logger.info("... Plotting complete.")
 
-    # Logos
-    if plot_logo_left:
-        if os.path.exists(path_logo_left):
-            left_logo_arr = mpimg.imread(path_logo_left)
-            left_image_box = OffsetImage(left_logo_arr, zoom=zoom_logo_left*.8)
-            ab_left = AnnotationBbox(
-                left_image_box, xy=(-0.1,1.05), xycoords='axes fraction',
-                xybox=(0, 3), boxcoords='offset points', frameon = False,
-                box_alignment=(0,0)
-            )
-            ax.add_artist(ab_left)
-        else:
-            logger.warning(
-                f"Left logo path ({path_logo_left}) doesn't exist. "
-                + f"Left logo will not be plotted."
-            )
-    if plot_logo_right:
-        if os.path.exists(path_logo_right):
-            right_logo_arr = mpimg.imread(path_logo_right)
-            right_image_box = OffsetImage(right_logo_arr, zoom=zoom_logo_right*.8)
-            ab_right = AnnotationBbox(
-                right_image_box, xy=(1.05,1.05), xycoords='axes fraction',
-                xybox=(0, 3), boxcoords='offset points', frameon = False,
-                box_alignment=(1,0)
-            )
-            ax.add_artist(ab_right)
-        else:
-            logger.warning(
-                f"Right logo path ({path_logo_right}) doesn't exist. "
-                + f"Right logo will not be plotted."
-            )
+        # Logos
+        if plot_logo_left:
+            if os.path.exists(path_logo_left):
+                left_logo_arr = mpimg.imread(path_logo_left)
+                left_image_box = OffsetImage(left_logo_arr, zoom=zoom_logo_left*.8)
+                ab_left = AnnotationBbox(
+                    left_image_box, xy=(-0.1,1.05), xycoords='axes fraction',
+                    xybox=(0, 3), boxcoords='offset points', frameon = False,
+                    box_alignment=(0,0)
+                )
+                ax.add_artist(ab_left)
+            else:
+                logger.warning(
+                    f"Left logo path ({path_logo_left}) doesn't exist. "
+                    + f"Left logo will not be plotted."
+                )
+        if plot_logo_right:
+            if os.path.exists(path_logo_right):
+                right_logo_arr = mpimg.imread(path_logo_right)
+                right_image_box = OffsetImage(right_logo_arr, zoom=zoom_logo_right*.8)
+                ab_right = AnnotationBbox(
+                    right_image_box, xy=(1.05,1.05), xycoords='axes fraction',
+                    xybox=(0, 3), boxcoords='offset points', frameon = False,
+                    box_alignment=(1,0)
+                )
+                ax.add_artist(ab_right)
+            else:
+                logger.warning(
+                    f"Right logo path ({path_logo_right}) doesn't exist. "
+                    + f"Right logo will not be plotted."
+                )
 
-    # Saving
-    models_savename = '_'.join([str(model) for model in model_list])
-    if len(date_hours) <= 8: 
-        date_hours_savename = '_'.join([
-            f'{date_hour:02d}Z' for date_hour in date_hours
-        ])
-    else:
-        date_hours_savename = '-'.join([
-            f'{date_hour:02d}Z' 
-            for date_hour in [date_hours[0], date_hours[-1]]
-        ])
-    date_start_savename = date_range[0].strftime('%Y%m%d')
-    date_end_savename = date_range[1].strftime('%Y%m%d')
-    if str(eval_period).upper() == 'TEST':
-        time_period_savename = f'{date_start_savename}-{date_end_savename}'
-    else:
-        time_period_savename = f'{eval_period}'
-    save_name = (f'reliability_diagram_regional_'
+        # Saving
+        models_savename = '_'.join([str(model) for model in model_list])
+        if len(date_hours) <= 8: 
+            date_hours_savename = '_'.join([
+                f'{date_hour:02d}Z' for date_hour in date_hours
+             ])
+        else:
+            date_hours_savename = '-'.join([
+                f'{date_hour:02d}Z' 
+                for date_hour in [date_hours[0], date_hours[-1]]
+            ])
+        date_start_savename = date_range[0].strftime('%Y%m%d')
+        date_end_savename = date_range[1].strftime('%Y%m%d')
+        if str(eval_period).upper() == 'TEST':
+            time_period_savename = f'{date_start_savename}-{date_end_savename}'
+        else:
+            time_period_savename = f'{eval_period}'
+        save_name = (f'reliability_diagram_regional_'
                  + f'{str(domain).lower()}_{str(date_type).lower()}_'
                  + f'{str(date_hours_savename).lower()}_'
                  + f'{str(level_savename).lower()}'
                  + f'{str(var_savename).lower()}')
-    if interp_pts and '' not in interp_pts:
-        save_name+=f'_{str(interp_pts_save_string).lower()}'
-    save_name+=f'_{str(frange_save_string).lower()}'
-    #save_name+=f'_{str(thresholds_save_phrase).lower()}'
-    if save_header:
-        save_name = f'{save_header}_'+save_name
-    save_subdir = os.path.join(
-        save_dir, f'{str(plot_group).lower()}', 
-        f'{str(time_period_savename).lower()}'
-    )
-    if not os.path.isdir(save_subdir):
-        os.makedirs(save_subdir)
-    save_path = os.path.join(save_subdir, save_name+'.png')
-    fig.savefig(save_path, dpi=dpi)
-    logger.info(u"\u2713"+f" plot saved successfully as {save_path}")
-    plt.close(num)
-    logger.info('========================================')
+        if interp_pts and '' not in interp_pts:
+            save_name+=f'_{str(interp_pts_save_string).lower()}'
+        save_name+=f'_{str(frange_save_string).lower()}'
+        save_name+=f'_{str(thresholds_save_phrase).lower()}'
+        if save_header:
+            save_name = f'{save_header}_'+save_name
+        save_subdir = os.path.join(
+            save_dir, f'{str(plot_group).lower()}', 
+            f'{str(time_period_savename).lower()}'
+        )
+        if not os.path.isdir(save_subdir):
+            os.makedirs(save_subdir)
+        save_path = os.path.join(save_subdir, save_name+'.png')
+        fig.savefig(save_path, dpi=dpi)
+        logger.info(u"\u2713"+f" plot saved successfully as {save_path}")
+        plt.close(num)
+        logger.info('========================================')
 
 
 def main():
