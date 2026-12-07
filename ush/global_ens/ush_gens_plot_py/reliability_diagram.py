@@ -9,9 +9,9 @@
 # Title:         Line plot of verification metric as a function of 
 #                forecast threshold
 # Abstract:      Plots METplus PCT line type as a line plot, 
-#                varying by forecast threshold, which represents the x-axis. 
-#                Line colors and styles are unique for each model, and several
-#                models can be plotted at once.
+#                varying by forecast frequency threshold, which represents 
+#                the x-axis. Line colors and styles are unique for each model,
+#                and several models can be plotted at once.
 #
 ###############################################################################
 
@@ -397,13 +397,12 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
            else:
               model_plot_name = model_list[m]
            x_vals = np.arange(0.05,1.05,0.1)
-           #y_vals = obs_freq.loc[str(model_list[m]), 'THRESH_1':'THRESH_10']
            y_vals = obs_freq.loc[(model_list[m], fcst_thresh),'THRESH_1':'THRESH_10']
            ax.plot(
                     x_vals, y_vals, marker='.', c=mod_setting_dicts[m]['color'], 
                     mew=2., figure=fig, ms=8, 
                     ls=mod_setting_dicts[m]['linestyle'], 
-                    lw=2,label=str(model_list[m])+str(fcst_thresh)
+                    lw=2,label=str(model_list[m])
             )
 
            counts = sample_num.loc[(model_list[m],fcst_thresh), 'THRESH_1':'THRESH_10']
@@ -573,14 +572,7 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
         if var_savename == 'ICEC_Z0_mean':
             level_string = ''
         thresholds_phrase=fcst_thresh    
-        #thresholds_phrase = ', '.join([
-        #    f'{opt}{thresh_label}' for thresh_label in thresh_labels
-        #])
         thresholds_save_phrase=fcst_thresh
-        #thresholds_save_phrase = ''.join([
-        #    f'{opt_letter}{thresh_label}' 
-        #    for thresh_label in requested_thresh_labels
-        #])
         thresholds_string = f'Forecast Thresholds {thresholds_phrase}'
         title1 = f'Reliability Diagram'
         if interp_pts and '' not in interp_pts:
