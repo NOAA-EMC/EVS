@@ -64,22 +64,22 @@ for imdl in "${!mdl_list[@]}"; do
     biasc=$( echo ${mdl_list[${imdl}]} | awk -F"_" '{print $2}' )
     idir=${mdl_idir_list[${imdl}]}
     for ivar in "${!obstype_list[@]}"; do
-	obsvar=${obstype_list[${ivar}]}
-	obssrc=${obssrc_list[${ivar}]}
+        obsvar=${obstype_list[${ivar}]}
+        obssrc=${obssrc_list[${ivar}]}
         #
         ## the time stamp of aqm daily variable is valided at 11Z (ozmax8)
         ## and 04z (pamve) of next day from initial start date.  To get
-	## the valid-time at 04Z and 11Z of date=VDATE_START for forecast
-	## day1,day2, and day3, the stat of previous days also need
+        ## the valid-time at 04Z and 11Z of date=VDATE_START for forecast
+        ## day1,day2, and day3, the stat of previous days also need
         ## to be copied
         #
         if [ "${obsvar}" == "ozmax8" ]  || [ "${obsvar}" == "pmave" ]; then  ## get 3 additional day's stat
             cdate=${VDATE_START}"00"
             NOW=$( ${NDATE} -24 ${cdate} | cut -c1-8 )
-	    echo "variable = ${obsvar} old_start_date = ${VDATE_START} new_start_date = ${NOW}"
+            echo "variable = ${obsvar} old_start_date = ${VDATE_START} new_start_date = ${NOW}"
         else
             NOW=${VDATE_START}
-	fi
+        fi
 
         while [ ${NOW} -le ${VDATE_END} ]; do
             if [ "${obsvar}" == "aeronetaod" ]; then

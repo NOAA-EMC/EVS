@@ -212,7 +212,6 @@ for pmave_job in list(condense_stats_jobs_dict['pmave_headline'].keys()):
 #### aeronet aod
 for aod_job in list(condense_stats_jobs_dict['aeronetaod'].keys()):
     if aod_job == 'AOD':
-        ## aod_job_line_types = ['SL1L2', 'CTC' ]
         aod_job_line_types = ['SL1L2']
     else:
         aod_job_line_types = ['SL1L2']
@@ -402,8 +401,6 @@ for ozone_job in list(make_plots_jobs_dict['ozone'].keys()):
         make_plots_jobs_dict['ozone'][ozone_job+'_FBAR_OBAR']['plots'] = [
             'time_series_fhr_mean'
         ]
-    ## elif ozone_job in ['OZONE_Thresh']:
-    ##     ozone_job_line_type_stats = ['CTC/CSI']
     else:
         ozone_job_line_type_stats = ['SL1L2/RMSE', 'SL1L2/ME']
     make_plots_jobs_dict['ozone'][ozone_job]['line_type_stats'] = (
@@ -412,8 +409,6 @@ for ozone_job in list(make_plots_jobs_dict['ozone'].keys()):
 
     if ozone_job in ['OZONE']:
         ozone_job_plots = ['time_series_fhr_mean', 'lead_average_vhr_mean', 'valid_hour_average_fhr_mean']
-    ## elif ozone_job in ['OZONE_Thresh']:
-    ##     ozone_job_plots = ['time_series', 'lead_average', 'threshold_average']
     else:
         ozone_job_plots = ['time_series', 'lead_average']
     make_plots_jobs_dict['ozone'][ozone_job]['plots'] = ozone_job_plots
@@ -438,8 +433,6 @@ for pm25_job in list(make_plots_jobs_dict['pm25'].keys()):
         make_plots_jobs_dict['pm25'][pm25_job+'_FBAR_OBAR']['plots'] = [
             'time_series_fhr_mean'
         ]
-    ## elif pm25_job in ['PM25_Thresh']:
-    ##     pm25_job_line_type_stats = ['CTC/CSI']
     else:
         pm25_job_line_type_stats = ['SL1L2/RMSE', 'SL1L2/ME']
     make_plots_jobs_dict['pm25'][pm25_job]['line_type_stats'] = (
@@ -448,8 +441,6 @@ for pm25_job in list(make_plots_jobs_dict['pm25'].keys()):
 
     if pm25_job in ['PM25']:
         pm25_job_plots = ['time_series_fhr_mean', 'lead_average_vhr_mean', 'valid_hour_average_fhr_mean']
-    ## elif pm25_job in ['PM25_Thresh']:
-    ##     pm25_job_plots = ['time_series', 'lead_average', 'threshold_average']
     else:
         pm25_job_plots = ['time_series', 'lead_average']
     make_plots_jobs_dict['pm25'][pm25_job]['plots'] = pm25_job_plots
@@ -600,8 +591,6 @@ for aod_job in list(make_plots_jobs_dict['aeronetaod'].keys()):
         make_plots_jobs_dict['aeronetaod'][aod_job+'_FBAR_OBAR']['plots'] = [
             'time_series_fhr_mean'
         ]
-    ## elif aod_job in ['AOD_Thresh']:
-    ##     aod_job_line_type_stats = ['CTC/CSI']
     else:
         aod_job_line_type_stats = ['SL1L2/RMSE', 'SL1L2/ME']
 
@@ -611,22 +600,10 @@ for aod_job in list(make_plots_jobs_dict['aeronetaod'].keys()):
 
     if aod_job in ['AOD']:
         aod_job_plots = ['time_series_fhr_mean', 'lead_average_vhr_mean', 'valid_hour_average_fhr_mean']
-    ## elif aod_job in ['AOD_Thresh']:
-    ##     aod_job_plots = ['time_series_fhr_mean', 'lead_average_vhr_mean', 'threshold_average']
     else:
         aod_job_plots = ['time_series', 'lead_average']
     make_plots_jobs_dict['aeronetaod'][aod_job]['plots'] = aod_job_plots
 
-## for aod_job in list(make_plots_jobs_dict['aeronetaod'].keys()):
-##     if aod_job in ['AOD']:
-##         make_plots_jobs_dict['aeronetaod'][f"{aod_job}_PerfDiag"] = copy.deepcopy(
-##              make_plots_jobs_dict['aeronetaod'][f"{aod_job}_Thresh"]
-##             )
-##         (make_plots_jobs_dict['aeronetaod'][f"{aod_job}_PerfDiag"]\
-##          ['line_type_stats']) = ['CTC/PERFDIAG']
-##         make_plots_jobs_dict['aeronetaod'][f"{aod_job}_PerfDiag"]['plots'] = [
-##             'performance_diagram'
-##         ]
 if JOB_GROUP == 'make_plots':
     JOB_GROUP_dict = make_plots_jobs_dict
 
