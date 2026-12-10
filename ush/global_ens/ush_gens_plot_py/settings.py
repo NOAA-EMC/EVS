@@ -2934,12 +2934,7 @@ class Reference():
                     'plot_stats_list': ('reli'),
                     'interp': 'NEAREST, BILIN',
                     'vx_mask_list' : [
-                        'CONUS', 'G130', 'G214', 'G221', 'WEST', 'EAST', 'MDW', 'NPL', 'SPL', 'NEC',
-                        'SEC', 'NWC', 'SWC', 'NMT', 'SMT', 'SWD', 'GRB',
-                        'LMV', 'GAC', 'APL', 'NAK', 'SAK',
-                        'G003', 'NHEM', 'SHEM', 'TROPICS', 'CONUS_East', 'CONUS_West', 'CONUS_Central', 'CONUS_South', 'Alaska',
-                        'Appalachia', 'CPlains', 'DeepSouth', 'GreatBasin', 'GreatLakes', 'Mezquital', 'MidAtlantic', 'NorthAtlantic',
-                        'NPlains', 'NRockies', 'PacificNW', 'PacificSW', 'Prairie', 'Southeast', 'Southwest', 'SPlains', 'SRockies'
+                        'CONUS', 'CONUS_East', 'CONUS_West', 'CONUS_Central', 'CONUS_South'
                     ],
                     'var_dict': {
                         'CAPEsfc': {'fcst_var_names': ['CAPE'],
