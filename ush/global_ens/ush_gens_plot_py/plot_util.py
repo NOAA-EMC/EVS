@@ -2275,7 +2275,7 @@ def equalize_samples(logger, df, group_by):
         )
         return df_equalized, data_are_equalized
     else:
-        logger.warning(
+        logger.error(
             "FATAL ERROR: Data equalization along the independent variable failed."
         )
         logger.warning(
