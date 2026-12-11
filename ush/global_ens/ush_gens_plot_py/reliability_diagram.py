@@ -420,7 +420,7 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
 
         #Add the perfect reliability line
         ax.plot([0, 1], [0, 1],color='black',linestyle='--',linewidth=0.8, label='_nolegend_')
-        ax.text(0.98, 0.98,'Pefect Reliability',color='k',fontsize=12,rotation=45,
+        ax.text(0.98, 0.98,'Perfect Reliability',color='k',fontsize=12,rotation=45,
             rotation_mode='anchor',ha='right', va='top')
         # Add climatology reference lines
         ax.axhline(y=climo, color='red', linestyle='--',label='_nolegend_')
