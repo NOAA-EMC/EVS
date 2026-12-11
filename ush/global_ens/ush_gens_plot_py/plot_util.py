@@ -397,6 +397,16 @@ def get_stat_file_line_type_columns(logger, met_version, line_type):
           stat_file_line_type_columns = [
             'TOTAL', 'FY_OY', 'FY_ON', 'FN_OY', 'FN_ON'
          ]
+   elif line_type == 'PCT':
+       stat_file_line_type_columns = [
+            'TOTAL', 'N_THRESH', 'THRESH_1', 'OY_1', 'ON_1',
+            'THRESH_2', 'OY_2', 'ON_2','THRESH_3', 'OY_3', 'ON_3',
+            'THRESH_4', 'OY_4', 'ON_4','THRESH_5', 'OY_5', 'ON_5',
+            'THRESH_6', 'OY_6', 'ON_6','THRESH_7', 'OY_7', 'ON_7',
+            'THRESH_8', 'OY_8', 'ON_8','THRESH_9', 'OY_9', 'ON_9',
+            'THRESH_10', 'OY_10', 'ON_10',
+            'THRESH_11'
+         ]   
    elif line_type == 'NBRCNT':
       if met_version >= 6.0:
          stat_file_line_type_columns = [
@@ -717,6 +727,8 @@ def get_stat_plot_name(logger, stat):
       stat_plot_name = 'Success Ratio (1-FAR)'
    elif stat == 'csi':
       stat_plot_name = 'Critical Success Index'
+   elif stat == 'reli':
+      stat_plot_name ='Observed Relative Frequency'
    elif stat == 'ts':
       stat_plot_name = 'Threat Score'
    elif stat == 'gss':
@@ -1796,6 +1808,19 @@ def calculate_stat(logger, model_data, stat, conversion):
          fn_oy = model_data.loc[:]['FN_OY']
          fn_on = model_data.loc[:]['FN_ON']
       elif all(elem in model_data_columns for elem in
+            ['N_THRESH','THRESH_1','OY_1','ON_1']):   
+         line_type = 'PCT'
+         total = model_data.loc[:]['TOTAL']
+         thresh = {}
+         oy = {}
+         on = {}
+         n_thresh = int(model_data.loc[:]['N_THRESH'][0])
+         for i in range(1, n_thresh):
+            thresh[i] = model_data[f'THRESH_{i}']
+            oy[i] = model_data[f'OY_{i}']
+            on[i] = model_data[f'ON_{i}']
+         thresh[n_thresh] = model_data[f'THRESH_{i+1}']
+      elif all(elem in model_data_columns for elem in
             ['FBS','FSS','AFSS','UFSS','F_RATE','O_RATE']):
          line_type = 'NBRCNT'
          total = model_data.loc[:]['TOTAL']
@@ -2054,6 +2079,12 @@ def calculate_stat(logger, model_data, stat, conversion):
    elif stat == 'csi' or stat == 'ts':
       if line_type == 'CTC':
          stat_values = fy_oy/(fy_oy + fy_on + fn_oy)
+   elif stat == 'reli':
+      if line_type == 'PCT':
+         stat_values = {}
+         for i in range(1, n_thresh):
+             stat_values[i] = oy[i]/(oy[i] + on[i])
+         stat_values = pd.Series(stat_values)    
    elif stat == 'gss' or stat == 'ets':
       if line_type == 'CTC':
          n = fy_oy + fy_on + fn_oy + fn_on
@@ -2121,25 +2152,55 @@ def get_ci_file(stat, input_filename, fcst_lead, output_base_dir, ci_method):
    return CI_file          
 
 def equalize_samples(logger, df, group_by):
+
+    # Use adjusted/display columns for equalization if they exist.
+    # Otherwise fall back to the normal columns.
+    if 'EQUALIZE_LEAD_HOURS' not in df:
+        df['EQUALIZE_LEAD_HOURS'] = df['LEAD_HOURS']
+
+    if 'EQUALIZE_VALID' not in df:
+        df['EQUALIZE_VALID'] = df['VALID']
+
+
     # columns that will be used to drop duplicate rows across model groups
     cols_to_check = [
         key for key in [
-            'LEAD_HOURS', 'VALID', 'INIT', 'FCST_THRESH_SYMBOL', 
+            'EQUALIZE_LEAD_HOURS', 'EQUALIZE_VALID', 'FCST_THRESH_SYMBOL', 
             'FCST_THRESH_VALUE', 'OBS_LEV']
         if key in df.keys()
     ]
-    df_groups = df.groupby(group_by)
+    equalize_group_by = [
+        'EQUALIZE_LEAD_HOURS' if g == 'LEAD_HOURS' and 'EQUALIZE_LEAD_HOURS' in df 
+        else g for g in group_by
+    ]
+
+    df_groups = df.groupby(equalize_group_by)
     indexes = []
     # List all of the independent variables that are found in the data
-    unique_indep_vars = np.unique(np.array(list(df_groups.groups.keys())).T[1])
+    group_keys = list(df_groups.groups.keys())
+    if len(equalize_group_by) == 1:
+        unique_indep_vars = [None]
+    else:
+        unique_indep_vars = np.unique([name[1] for name in group_keys])
     for unique_indep_var in unique_indep_vars:
         # Get all groups, in the form of DataFrames, that include the given 
         # independent variable
+        if unique_indep_var is None:
+            matching_keys = group_keys
+        else:
+            matching_keys = [
+                name for name in group_keys
+                if name[1] == unique_indep_var
+            ]
+
         dfs = [
             df_groups.get_group(name)[cols_to_check]
-            for name in list(df_groups.groups.keys()) 
-            if str(name[1]) == str(unique_indep_var)
+            for name in matching_keys
         ]
+
+        if not dfs:
+            continue
+
         # merge all of these DataFrames together according to 
         # the columns in cols_to_check
         for i, dfs_i in enumerate(dfs):
@@ -2149,40 +2210,64 @@ def equalize_samples(logger, df, group_by):
                 df_merged = df_merged.merge(
                     dfs_i, how='inner', indicator=False
                 )
-        # make sure to remove duplicate rows (looking only at the columns in 
-        # cols_to_check) to reduce comp time in the next in the next step
-        match_these = df_merged.drop_duplicates()
+            # Reduce the size of the merged df as we go by removing duplicates
+            df_merged = df_merged.drop_duplicates()
+
+        match_these = df_merged
         # Get all the indices for rows in each group that match the merged df
         for dfs_i in dfs:
             for idx, row in dfs_i.iterrows():
-                if (
-                        row.to_numpy()[1:].tolist() 
-                        in match_these.to_numpy()[:,1:].tolist()):
+                if row.to_numpy().tolist() in match_these.to_numpy().tolist():
                     indexes.append(idx)
     # Select the matched rows by index among the rows in the original DataFrame
     df_equalized = df.loc[indexes]
+
     # Remove duplicates again, this time among both the columns 
     # in cols_to_check and the 'MODEL' column, which avoids, say, models with
     # repeated data from multiple entities
-    df_equalized = df_equalized.loc[
-        df_equalized[cols_to_check+['MODEL']].drop_duplicates().index
+    original_cols_to_check = [
+        key for key in [
+            'LEAD_HOURS', 'VALID', 'FCST_THRESH_SYMBOL', 'FCST_THRESH_VALUE', 
+            'OBS_LEV'
+        ]
+        if key in df.keys()
     ]
-    # Regroup the data and move forward with this groups!
-    df_equalized_groups = df_equalized.groupby(group_by)
-    # Check that groups are indeed equally sized for each independent variable
+    df_equalized = df_equalized.loc[
+        df_equalized[original_cols_to_check+['MODEL']].drop_duplicates().index
+    ]
+    # Regroup the equalized data and check group sizes
+    df_equalized_groups = df_equalized.groupby(equalize_group_by)
     df_groups_sizes = df_equalized_groups.size()
-    if df_groups_sizes.empty:
-        logger.debug(f"equalize_samples: no data in groups {group_by}")
-        return df, False
+
+    if df_groups_sizes.size > 0:
+
+        if len(equalize_group_by) == 1:
+            # Single grouping variable (e.g., MODEL)
+            data_are_equalized = (
+                df_groups_sizes.nunique() == 1
+                and set(df_groups_sizes.index) == set(df_groups.groups.keys())
+            )
+
+        else:
+            # Multiple grouping variables (original behavior)
+            df_groups_sizes.index = df_groups_sizes.index.set_levels(
+                df_groups_sizes.index.levels[-1].astype(str), level=-1
+            )
+
+            data_are_equalized = np.all([
+                np.unique(
+                    df_groups_sizes.xs(str(unique_indep_var), level=1)
+                ).size == 1
+                for unique_indep_var
+                in np.unique(np.array(list(df_groups_sizes.keys())).T[1])
+            ])
+
     else:
-        df_groups_sizes.index = df_groups_sizes.index.set_levels(
-            df_groups_sizes.index.levels[-1].astype(str), level=-1
+        logger.info(
+            "Sample equalization was successful but resulted in an empty"
+            + " dataframe."
         )
-    data_are_equalized = np.all([
-        np.unique(df_groups_sizes.xs(str(unique_indep_var), level=1)).size == 1
-        for unique_indep_var 
-        in np.unique(np.array(list(df_groups_sizes.keys())).T[1])
-    ])
+        data_are_equalized = True
     if data_are_equalized:
         logger.info(
             "Data were successfully equalized along the independent"
@@ -2190,8 +2275,8 @@ def equalize_samples(logger, df, group_by):
         )
         return df_equalized, data_are_equalized
     else:
-        logger.warning(
-            "Data equalization along the independent variable failed."
+        logger.error(
+            "FATAL ERROR: Data equalization along the independent variable failed."
         )
         logger.warning(
             "This may be a bug in the verif_plotting code. Please contact"
