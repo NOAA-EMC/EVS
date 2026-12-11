@@ -424,7 +424,7 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
             rotation_mode='anchor',ha='right', va='top')
         # Add climatology reference lines
         ax.axhline(y=climo, color='red', linestyle='--',label='_nolegend_')
-        ax.text(1.0, climo,'No Resolusion',color='k',fontsize=12,ha='right', va='bottom')
+        ax.text(1.0, climo,'No Resolution',color='k',fontsize=12,ha='right', va='bottom')
         #Add the no skill line
         y_start = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_1']
         y_end = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_10']
