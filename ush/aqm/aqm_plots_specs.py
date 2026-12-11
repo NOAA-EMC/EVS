@@ -820,7 +820,7 @@ class PlotSpecs:
             'Southeast': 'buk_se',
             'Southwest': 'buk_sw',
             'SPlains': 'buk_spl',
-            'SRockies': 'Southern Rockies'
+            'SRockies': 'buk_srk"
         }
         if plot_info_dict['vx_mask'] in list(region_savefig_dict.keys()):
             region_savefig_name = (
