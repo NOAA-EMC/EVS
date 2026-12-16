@@ -52,7 +52,7 @@ done
 
 for fcst_valid_hour in $fcst_valid_hours ; do
 
-  for stats in ets fbias sratio_pod_csi ; do 
+  for stats in ets fbias sratio_pod_csi reli; do 
     if [ $stats = ets ] ; then
       stat_list='ets'
       line_tp='ctc'
@@ -71,12 +71,18 @@ for fcst_valid_hour in $fcst_valid_hours ; do
       VARs='CAPEsfc'
       score_types='performance_diagram'
       VX_MASK_LIST="CONUS, CONUS_East, CONUS_West, CONUS_South, CONUS_Central"
+    elif [ $stats = reli ] ; then
+      stat_list='reli'
+      line_tp='PCT'
+      VARs='CAPEsfc'
+      score_types='reliability_diagram'
+      VX_MASK_LIST="CONUS, CONUS_East, CONUS_West, CONUS_South, CONUS_Central"      
     else
       err_exit "$stats is not a valid metric"
     fi   
 
     for score_type in $score_types ; do
-      if [ $score_type = time_series ] || [ $score_type = performance_diagram ] ; then
+      if [ $score_type = time_series ] || [ $score_type = performance_diagram ] || [ $score_type = reliability_diagram ] ; then
         export fcst_leads="24 120 240 360"
       else 
         export fcst_leads="vs_lead" 
@@ -246,6 +252,10 @@ for stats in ets fbias ; do
                     lead_new=$(printf "%03d" "${lead}")
                     if [ -f "time_series_regional_${domain}_valid_${ihr}_cape_${stats}_f${lead}_${thresh}.png" ]; then
                         mv time_series_regional_${domain}_valid_${ihr}_cape_${stats}_f${lead}_${thresh}.png evs.global_ens.${stats}_${thresh}.cape_l0.last${past_days}days.timeseries_valid${ihr}_f${lead_new}.g212_buk_${evs_graphic_domain}.png
+                    fi
+
+		    if [ -f "reliability_diagram_regional_${domain}_valid_${ihr}_cape_f${lead}_${thresh}.png" ]; then
+                        mv reliability_diagram_regional_${domain}_valid_${ihr}_cape_f${lead}_${thresh}.png evs.global_ens.pct_${thresh}.cape_l0.last${past_days}days.reldiag_valid${ihr}_f${lead_new}.g212_buk_${evs_graphic_domain}.png
                     fi
                 done # lead
             done # domain
