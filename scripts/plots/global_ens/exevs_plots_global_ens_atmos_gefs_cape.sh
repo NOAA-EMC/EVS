@@ -82,7 +82,7 @@ for fcst_valid_hour in $fcst_valid_hours ; do
     fi   
 
     for score_type in $score_types ; do
-      if [ $score_type = time_series ] || [ $score_type = performance_diagram ] ; then
+      if [ $score_type = time_series ] || [ $score_type = performance_diagram ] || [ $score_type = reliability_diagram ] ; then
         export fcst_leads="24 120 240 360"
       else 
         export fcst_leads="vs_lead" 
@@ -252,6 +252,10 @@ for stats in ets fbias ; do
                     lead_new=$(printf "%03d" "${lead}")
                     if [ -f "time_series_regional_${domain}_valid_${ihr}_cape_${stats}_f${lead}_${thresh}.png" ]; then
                         mv time_series_regional_${domain}_valid_${ihr}_cape_${stats}_f${lead}_${thresh}.png evs.global_ens.${stats}_${thresh}.cape_l0.last${past_days}days.timeseries_valid${ihr}_f${lead_new}.g212_buk_${evs_graphic_domain}.png
+                    fi
+
+		    if [ -f "reliability_diagram_regional_${domain}_valid_${ihr}_cape_f${lead}_${thresh}.png" ]; then
+                        mv reliability_diagram_regional_${domain}_valid_${ihr}_cape_f${lead}_${thresh}.png evs.global_ens.pct_${thresh}.cape_l0.last${past_days}days.reldiag_valid${ihr}_f${lead_new}.g212_buk_${evs_graphic_domain}.png
                     fi
                 done # lead
             done # domain
