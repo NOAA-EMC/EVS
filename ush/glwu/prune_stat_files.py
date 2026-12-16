@@ -92,9 +92,7 @@ def prune_data(data_dir, prune_dir, tmp_dir, output_base_template, valid_range,
           +vx_mask+", variable "+'/'.join(fcst_var_names)+", line_type "
           +line_type
       )
-      if RUN_type == 'anom' and 'HGT' in var_name:
-          filter_cmd += ' | grep -F '+shlex.quote(os.environ['INTERP'])
-          log_msg += ", interp "+os.environ['INTERP']
+      
       # Prune the MET .stat files and write to new file
       met_stat_files_cmd = ' '.join(
           shlex.quote(str(met_stat_file)) for met_stat_file in met_stat_files
