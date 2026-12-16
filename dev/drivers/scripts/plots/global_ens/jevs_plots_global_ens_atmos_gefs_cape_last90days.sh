@@ -4,7 +4,7 @@
 #PBS -q dev
 #PBS -A VERF-DEV
 #PBS -l walltime=00:15:00
-#PBS -l place=vscatter:exclhost,select=4:ncpus=22:mpiprocs=22:mem=40GB
+#PBS -l place=vscatter:exclhost,select=4:ncpus=22:mpiprocs=22:mem=50GB
 #PBS -l debug=true
 
 set -x

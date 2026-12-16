@@ -417,6 +417,9 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
         axins.ticklabel_format(axis='y',style='sci',scilimits=(0, 0),useMathText=True)
         # Scientific notation exponent font size
         axins.yaxis.get_offset_text().set_fontsize(9)
+        #move the line plot in front of histogram
+        ax.set_zorder(axins.get_zorder() + 1)
+        ax.patch.set_visible(False)
 
         #Add the perfect reliability line
         ax.plot([0, 1], [0, 1],color='black',linestyle='--',linewidth=0.8, label='_nolegend_')
@@ -424,7 +427,7 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
             rotation_mode='anchor',ha='right', va='top')
         # Add climatology reference lines
         ax.axhline(y=climo, color='red', linestyle='--',label='_nolegend_')
-        ax.text(1.0, climo,'No Resolusion',color='k',fontsize=12,ha='right', va='bottom')
+        ax.text(1.0, climo,'No Resolution',color='k',fontsize=12,ha='right', va='bottom')
         #Add the no skill line
         y_start = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_1']
         y_end = no_skill.loc[(model_list[m],fcst_thresh), 'THRESH_10']
@@ -494,6 +497,8 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
         # Title
         domain = df['VX_MASK'].tolist()[0]
         var_savename = df['FCST_VAR'].tolist()[0]
+        obs_type=df['OBTYPE'].tolist()[0]
+
         if domain in list(domain_translator.keys()):
             domain_string = domain_translator[domain]
         else:
@@ -573,17 +578,17 @@ def plot_reliability_diagram(df: pd.DataFrame, logger: logging.Logger,
             level_string = ''
         thresholds_phrase=fcst_thresh    
         thresholds_save_phrase=fcst_thresh
-        thresholds_string = f'Forecast Thresholds {thresholds_phrase}'
-        title1 = f'Reliability Diagram'
+        thresholds_string = f'{thresholds_phrase}'
+        title1 = (f'Reliability Diagram - ' + f'{domain_string}') 
         if interp_pts and '' not in interp_pts:
             title1+=f' {interp_pts_string}'
         if not units:
-            title2 = (f'{level_string}{var_long_name} (unitless), {domain_string}')
+            title2 = (f'{level_string}{var_savename} (unitless), ' + f'{thresholds_string}' + f' - Validation: {obs_type}' )
         else:
-            title2 = (f'{level_string}{var_long_name} ({units}), {domain_string}')
+            title2 = (f'{level_string}{var_savename} ({units}), '+ f'{thresholds_string} ({units})' + f' - Validation: {obs_type}')
         title3 = (f'{str(date_type).capitalize()} {date_hours_string} '
                   + f'{date_start_string} to {date_end_string}, {frange_string}')
-        title_center = '\n'.join([title1, title2, title3,thresholds_string])
+        title_center = '\n'.join([title1, title2, title3])
         ax.set_title(title_center, loc=plotter.title_loc, fontsize=16) 
         logger.info("... Plotting complete.")
 
