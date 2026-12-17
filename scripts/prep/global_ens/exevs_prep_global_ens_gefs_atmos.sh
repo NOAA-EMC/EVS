@@ -89,6 +89,8 @@ if [ $get_anl = yes ] ; then
     export err=$?; err_chk
     $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh cmcanl
     export err=$?; err_chk
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh ecmanl
+    export err=$?; err_chk
 
     # Indicate this task is completed for restart
     >$WORK/completed/get_anl_data.completed

@@ -167,6 +167,65 @@ if [ $modnam = cmcanl ]; then
   fi
 fi
 
+#################################################################################
+# Get ECMWF analysis grib1 data in GRID#3 (1-degree global)
+################################################################################
+if [ $modnam = ecmanl ] ; then
+  # Combined analysis pattern (DCD)
+  pat0=$WORKtask/pattern.file0.${ihour}
+cat > ${pat0} << 'EOF'
+:10U:
+:10V:
+:U:kpds5=131:kpds6=100:kpds7=850:
+:V:kpds5=132:kpds6=100:kpds7=850:
+:U:kpds5=131:kpds6=100:kpds7=250:
+:V:kpds5=132:kpds6=100:kpds7=250:
+:GH:kpds5=156:kpds6=100:kpds7=500:
+:GH:kpds5=156:kpds6=100:kpds7=700:
+:GH:kpds5=156:kpds6=100:kpds7=1000:
+:T:kpds5=130:kpds6=100:kpds7=500:
+:T:kpds5=130:kpds6=100:kpds7=850:
+:2T:
+:TCC:
+:MSL:
+:2D:
+EOF
+  for ihour in 00 12; do
+    mm=${vday:4:2}
+    dd=${vday:6:2}
+    ymdh=${vday}${ihour}
+    vmdh=${mm}${dd}${ihour}
+    DCD=${DCOMINecmwf}/$vday/wgrbbul/ecmwf/DCD${vmdh}00${vmdh}00${ECMWF_FILE_EXT}
+    if [ -s $DCD ] ; then
+      >$WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
+      chmod 640 $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
+      chgrp rstprod $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
+      $WGRIB $DCD | grep --file=${pat0} | $WGRIB -i -grib $DCD -o x
+      chmod 640 x
+      chgrp rstprod x
+      if [ -s x ]; then
+        cat x >> $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
+      fi
+      if [ $SENDCOM = "YES" ]; then
+        if [ -s $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 ]; then
+          cp -v $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
+          chmod 640 $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
+          chgrp rstprod $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
+        fi
+      fi
+    else
+      echo "WARNING: $DCD is not available"
+      if [ $SENDMAIL = YES ]; then
+        export subject="ECME Data Missing for EVS ${COMPONENT}"
+        echo "Warning: No ECME data for ${ymdh}" > mailmsg
+        echo "Missing file is $DCD" >> mailmsg
+        echo "Job ID: $jobid" >> mailmsg
+        cat mailmsg | mail -s "$subject" $MAILTO
+      fi
+    fi
+  done
+fi
+
 ############################################################
 # Get GEFS member grib2 files in GRID#3 
 # Note: for GEFS get data at 4 cycles 00, 06, 12 and 18Z
