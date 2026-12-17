@@ -91,34 +91,6 @@ while [ ${hourix} -lt 31 ]; do
   vymdh=`${NDATE} ${hourinc} ${ymdh}`
   vmdh=` echo ${vymdh} | cut -c5-10`
   vhour=`${NHOUR} ${vymdh} ${ymdh}`
-  if [ ${hourix} = 0 ] ; then
-    DCD=${DCOMINecmwf}/$yyyymmdd/wgrbbul/ecmwf/DCD${imdh}00${vmdh}00${ECMWF_FILE_EXT}
-    if [ -s $DCD ] ; then
-      >$WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
-      chmod 640 $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
-      chgrp rstprod $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
-      $WGRIB $DCD | grep --file=${pat0} | $WGRIB -i -grib $DCD -o x
-      chmod 640 x
-      chgrp rstprod x
-      cat x >> $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
-      if [[ $SENDCOM = "YES" ]]; then
-        if [ -s $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 ]; then
-          cp -v $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
-        fi
-        chmod 640 $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
-        chgrp rstprod $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
-      fi
-    else
-      echo "WARNING: $DCD is not available"
-      if [ $SENDMAIL = YES ]; then
-        export subject="ECME Data Missing for EVS ${COMPONENT}"
-        echo "Warning: No ECME data for ${ymdh}" > mailmsg
-        echo "Missing file is $DCD" >> mailmsg
-        echo "Job ID: $jobid" >> mailmsg
-        cat mailmsg | mail -s "$subject" $MAILTO
-      fi
-    fi 
-  fi 
 
   #*************************************************************
   # Retrieve required fields from ECME member files E1E in DCOM
