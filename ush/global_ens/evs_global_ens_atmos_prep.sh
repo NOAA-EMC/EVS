@@ -418,31 +418,28 @@ if [ $run_mpi = yes ] ; then
     mpiexec -n 84 -ppn 42 --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_atmos_poe.sh
     export err=$?; err_chk
   fi
- 
-  #*************************************************************************************
-  # After the above poe scripts are finished, following non-mpi parallel jobs can be run
-  #*************************************************************************************
+
+  > run_get_all_gens_derived_poe.sh
   if [ -s run_get_all_gens_apcp24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_apcp24h_poe.sh
-    ${DATA}/run_get_all_gens_apcp24h_poe.sh
-    export err=$?; err_chk
+    cat run_get_all_gens_apcp24h_poe.sh >> run_get_all_gens_derived_poe.sh
   fi
 
   if [ -s run_get_all_gens_snow24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_snow24h_poe.sh
-    ${DATA}/run_get_all_gens_snow24h_poe.sh
-    export err=$?; err_chk
+    cat run_get_all_gens_snow24h_poe.sh >> run_get_all_gens_derived_poe.sh
   fi
 
   if [ -s run_get_all_gens_icec_poe.sh ] ; then
-    chmod +x run_get_all_gens_icec_poe.sh
-    ${DATA}/run_get_all_gens_icec_poe.sh
-    export err=$?; err_chk
+    cat run_get_all_gens_icec_poe.sh >> run_get_all_gens_derived_poe.sh
   fi
 
   if [ -s run_get_all_gens_sst24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_sst24h_poe.sh
-    ${DATA}/run_get_all_gens_sst24h_poe.sh
+    cat run_get_all_gens_sst24h_poe.sh >> run_get_all_gens_derived_poe.sh
+  fi
+
+  if [ -s run_get_all_gens_derived_poe.sh ] ; then
+    chmod +x run_get_all_gens_derived_poe.sh
+    ntasks=$(wc -l < run_get_all_gens_derived_poe.sh)
+    mpiexec -n ${ntasks} -ppn ${ntasks} --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_derived_poe.sh
     export err=$?; err_chk
   fi
 
