@@ -4,7 +4,8 @@
 #          1. Build sub-task scripts 
 #          2. Run the sub-task scripts
 #
-# Updated: 04/21/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
+# Updated: 12/17/2026 by Mallory Row (mallory.row@noaa.gov)
+#          04/21/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
 #          11/15/2023 by Binbin Zhou, Lynker@EMC/NCEP
 #*************************************************************            
 set -x 

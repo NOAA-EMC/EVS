@@ -76,7 +76,7 @@ if [ $get_gfs = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_gfs_data.completed
     echo "get_gfs_data task is completed" >> $WORK/completed/get_gfs_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_gfs_data.completed $COMOUTcompleted
     fi
   fi
@@ -93,7 +93,7 @@ if [ $get_anl = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_anl_data.completed
     echo "get_anl_data task is completed" >> $WORK/completed/get_anl_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_anl_data.completed $COMOUTcompleted
     fi
   fi
@@ -108,7 +108,7 @@ if [ $get_prepbufr = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_prepbufr_data.completed
     echo "get_prepbufr_data task is completed" >> $WORK/completed/get_prepbufr_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_prepbufr_data.completed $COMOUTcompleted
     fi
   fi
@@ -123,7 +123,7 @@ if [ $get_ccpa = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_ccpa_data.completed
     echo "get_ccpa_data task is completed" >> $WORK/completed/get_ccpa_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_ccpa_data.completed $COMOUTcompleted
     fi
   fi
@@ -138,7 +138,7 @@ if [ $get_nohrsc24h = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_nohrsc24h_data.completed
     echo "get_nohrsc24h_data task is completed" >> $WORK/completed/get_nohrsc24h_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_nohrsc24h_data.completed $COMOUTcompleted
     fi
   fi
@@ -167,7 +167,7 @@ if [ $get_ghrsst = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_ghrsst_data.completed
     echo "get_ghrsst_data task is completed" >> $WORK/completed/get_ghrsst_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_ghrsst_data.completed $COMOUTcompleted
     fi
   fi
@@ -183,7 +183,7 @@ if [ $get_osi_saf = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_osi_saf_data.completed
     echo "get_osi_saf_data task is completed" >> $WORK/completed/get_osi_saf_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_osi_saf_data.completed $COMOUTcompleted
     fi
   fi
@@ -216,7 +216,7 @@ if [ $get_forecast = yes ] ; then
     # Indicate this task is completed for restart
     >$WORK/completed/get_forecast_data.completed
     echo "get_forecast_data task is completed" >> $WORK/completed/get_forecast_data.completed
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       cp -f $WORK/completed/get_forecast_data.completed $COMOUTcompleted
     fi
   fi

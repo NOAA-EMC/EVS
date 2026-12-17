@@ -6,7 +6,8 @@
 #        3. Stored the smaller grib2 files in prep/global_ens/atmos.YYYYMMDD/gefs_bc and 
 #           prep/global_ens/atmos.YYYYMMDD/cmce_bc
 #
-# Updated: 06/02/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
+# Updated: 12/17/2026 by Mallory Row (mallory.row@noaa.gov)
+#          06/02/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
 #          11/15/2023 by Binbin Zhou, Lynker@EMC/NCEP
 #*****************************************************************************************
 set -x
@@ -64,7 +65,7 @@ if [ $modnam = gefs_bc ] ; then
           $WGRIB2 $gefs_bc | grep "VGRD:10 m above ground" | $WGRIB2 -i $gefs_bc -grib $WORKtask/grabgefs.${ihour}.${mb}.${hhh}
           cat $WORKtask/grabgefs.${ihour}.${mb}.${hhh} >> $WORKtask/gefs.upper.${ihour}.${mb}.${hhh}
           $WGRIB2 $WORKtask/gefs.upper.${ihour}.${mb}.${hhh} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2
-          if [ $SENDCOM="YES" ] ; then
+          if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2 ]; then 
               cp -v $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2 $COMOUTgefs_bc/gefs_bc.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2
             fi
@@ -134,7 +135,7 @@ if [ $modnam = cmce_bc ] ; then
 	  #****************************************************************************
 	  $WGRIB2 $WORKtask/cmce.upper.${ihour}.${mb}.${h3} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmce_bc.ens${mb}.t${ihour}z.grid3.f${h3}.grib2
 
-	  if [ $SENDCOM="YES" ] ; then
+	  if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/cmce_bc.ens${mb}.t${ihour}z.grid3.f${h3}.grib2 ]; then
               cp -v $WORKtask/cmce_bc.ens${mb}.t${ihour}z.grid3.f${h3}.grib2 $COMOUTcmce_bc/cmce_bc.ens${mb}.t${ihour}z.grid3.f${h3}.grib2
             fi
@@ -186,7 +187,7 @@ if [ $modnam = gefs_bc_apcp24h ] ; then
           $WGRIB2 $apcp24_bc | grep -w "ENS=+${mbr}" | $WGRIB2 -i $apcp24_bc -grib $WORKtask/grabmbr.${ihour}.${hhh}
           $WGRIB2 $WORKtask/grabmbr.${ihour}.${hhh} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.24h.f${hhh}.grib2
 
-	  if [ $SENDCOM="YES" ] ; then
+	  if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.24h.f${hhh}.grib2 ]; then
               cp -v $WORKtask/gefs_bc.ens${mb}.t${ihour}z.grid3.24h.f${hhh}.grib2 $COMOUTgefs_bc/gefs_bc.ens${mb}.t${ihour}z.grid3.24h.f${hhh}.grib2
             fi

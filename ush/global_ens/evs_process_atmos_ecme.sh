@@ -2,7 +2,8 @@
 #*************************************************************************
 # Purpose: Process/prepare ECME analysis files and ensemble member files
 #  
-# Updated: 05/21/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
+# Updated: 12/17/2026 by Mallory Row (mallory.row@noaa.gov)
+#          05/21/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
 #          11/16/2023 by Binbin Zhou, Lynker@EMC/NCEP
 #************************************************************************* 
 set -x
@@ -100,7 +101,7 @@ while [ ${hourix} -lt 31 ]; do
       chmod 640 x
       chgrp rstprod x
       cat x >> $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1
-      if [[ $SENDCOM="YES" ]]; then
+      if [[ $SENDCOM = "YES" ]]; then
         if [ -s $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 ]; then
           cp -v $WORKtask/ecmanl.t${ihour}z.grid3.f000.grib1 $COMOUTecme/ecmanl.t${ihour}z.grid3.f000.grib1
         fi
@@ -149,7 +150,7 @@ while [ ${hourix} -lt 31 ]; do
       $WGRIB E1E.${hourinc} | grep "forecast $mbr:" | $WGRIB -i -grib E1E.${hourinc} -o $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
       chmod 640 $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
       chgrp rstprod $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
-      if [[ $SENDCOM="YES" ]]; then
+      if [[ $SENDCOM = "YES" ]]; then
         if [ -s $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1 ]; then
           cp -v $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1 $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
         fi
@@ -192,7 +193,7 @@ while [ ${hourix} -lt 31 ]; do
       $WGRIB E1E_apcp.${hourinc} | grep "forecast $mbr:" | $WGRIB -i -grib E1E_apcp.${hourinc} -o $WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
       chmod 640 $WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
       chgrp rstprod $WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
-      if [[ $SENDCOM="YES" ]]; then
+      if [[ $SENDCOM = "YES" ]]; then
         if [ -s $WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1 ]; then
           cp -v $WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1 $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
         fi
@@ -262,7 +263,7 @@ while [ ${hourix} -lt 31 ]; do
       cat $WORKtask/E1E_vertical.${hourinc}.mbr${mbr} >> $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
       chmod 640 $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
       chgrp rstprod $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
-      if [[ $SENDCOM="YES" ]]; then
+      if [[ $SENDCOM = "YES" ]]; then
         if [ -s $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1 ]; then
           cp -v $WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1 $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
         fi

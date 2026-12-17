@@ -13,7 +13,8 @@
 #   5. Store the well-formed analysis/observations or smaller ensemble member files
 #      in the evs prep sub-directory /prep/global_ens/atmos.YYYYMMDD
 #
-# Updated: 10/27/2026 by Jun Du, Introduced a parameter Wholedata to deal with the
+# Updated: 12/17/2026 by Mallory Row (mallory.row@noaa.gov)
+#          10/27/2026 by Jun Du, Introduced a parameter Wholedata to deal with the
 #                     completeness of gefs data. Wholedata=YES if both pgrb2a and
 #                     and pgrb2b exist; otherwise Wholedata=NO to avoid running METplus
 #                     with incomplete/partial data in the stats step
@@ -73,7 +74,7 @@ if [ $modnam = gfsanl ]; then
       $WGRIB2 $GFSf000 | grep "VGRD:10 m above ground" | $WGRIB2 -i $GFSf000 -grib $WORKtask/V10_f000.${ihour}
       cat $WORKtask/V10_f000.${ihour} >> $WORKtask/gfsanl.t${ihour}z.grid3.f000.grib2
     fi
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
         if [ -s $WORKtask/gfsanl.t${ihour}z.grid3.f000.grib2 ]; then
             cp -v $WORKtask/gfsanl.t${ihour}z.grid3.f000.grib2 $COMOUTgefs/gfsanl.t${ihour}z.grid3.f000.grib2
         fi
@@ -82,7 +83,7 @@ if [ $modnam = gfsanl ]; then
 
   if [ -s $COMOUTgefs/gfsanl.t00z.grid3.f000.grib2 ]; then
     $WGRIB2 $COMOUTgefs/gfsanl.t00z.grid3.f000.grib2 -set_grib_type same -new_grid_winds earth -new_grid latlon 0:240:1.5 -90:121:1.5 $WORKtask/gfsanl.t00z.deg1.5.f000.grib2
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       if [ -s $WORKtask/gfsanl.t00z.deg1.5.f000.grib2 ]; then
         cp -v $WORKtask/gfsanl.t00z.deg1.5.f000.grib2 $COMOUTgefs/gfsanl.t00z.deg1.5.f000.grib2
       fi
@@ -140,7 +141,7 @@ if [ $modnam = cmcanl ]; then
 
         $WGRIB2 $cmcanl | grep --file=${pat} | grep "anl:ENS=low-res" | $WGRIB2 -i $cmcanl -grib $WORKtask/grabcmcanl.${ihour}
         $WGRIB2 $WORKtask/grabcmcanl.${ihour} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 
-        if [ $SENDCOM="YES" ] ; then
+        if [ $SENDCOM = "YES" ] ; then
           if [ -s $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 ]; then	
             cp -v $WORKtask/cmcanl.t${ihour}z.grid3.f000.grib2 $COMOUTcmce/cmcanl.t${ihour}z.grid3.f000.grib2
           fi
@@ -158,7 +159,7 @@ if [ $modnam = cmcanl ]; then
 
   if [ -s $COMOUTcmce/cmcanl.t00z.grid3.f000.grib2 ]; then
     $WGRIB2 $COMOUTcmce/cmcanl.t00z.grid3.f000.grib2 -set_grib_type same -new_grid_winds earth -new_grid latlon 0:240:1.5 -90:121:1.5 $WORKtask/cmcanl.t00z.deg1.5.f000.grib2
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       if [ -s $WORKtask/cmcanl.t00z.deg1.5.f000.grib2 ]; then
         cp -v $WORKtask/cmcanl.t00z.deg1.5.f000.grib2 $COMOUTcmce/cmcanl.t00z.deg1.5.f000.grib2
       fi
@@ -267,7 +268,7 @@ if [ $modnam = gefs ] ; then
           if [ -s $grabgefs ]; then
             $WGRIB2 ${grabgefs} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/gefs.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2
           fi
-          if [ $SENDCOM="YES" ] ; then
+          if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/gefs.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2 ]; then 
               cp -v $WORKtask/gefs.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2 $COMOUTgefs/gefs.ens${mb}.t${ihour}z.grid3.f${hhh}.grib2
             fi
@@ -367,7 +368,7 @@ if [ $modnam = cmce ] ; then
           #   3. Use WGRIB2 to reverse N-S grid direction and convert 0.5x0.5 deg to 1x1 deg
 	  #****************************************************************************************
           $WGRIB2 ${grabcmce} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2
-          if [ $SENDCOM="YES" ] ; then
+          if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2 ]; then
               cp -v $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2 $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2
             fi
@@ -458,7 +459,7 @@ if [ $modnam = ccpa ] ; then
   for ihour in 00 06 12 18 ; do
     if [ -s $COMINccpa/ccpa.${vday}/$ihour/ccpa.t${ihour}z.06h.1p0.conus.gb2 ] ; then
       $WGRIB2 $COMINccpa/ccpa.${vday}/$ihour/ccpa.t${ihour}z.06h.1p0.conus.gb2 -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/ccpa.t${ihour}z.grid3.06h.f00.grib2
-      if [ $SENDCOM="YES" ] ; then
+      if [ $SENDCOM = "YES" ] ; then
         if [ -s $WORKtask/ccpa.t${ihour}z.grid3.06h.f00.grib2 ]; then
           cp -v $WORKtask/ccpa.t${ihour}z.grid3.06h.f00.grib2 ${COMOUTgefs}/ccpa.t${ihour}z.grid3.06h.f00.grib2
         fi
@@ -506,7 +507,7 @@ if [ $modnam = ccpa ] ; then
 
     if [ -s ${WORKtask}/ccpa24/ccpa1 ] && [ -s ${WORKtask}/ccpa24/ccpa2 ] && [ -s ${WORKtask}/ccpa24/ccpa3 ] && [ -s ${WORKtask}/ccpa24/ccpa4 ] ; then
       ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_obsCCPA24h.conf
-      if [ $SENDCOM="YES" ] ; then
+      if [ $SENDCOM = "YES" ] ; then
         if [ -s $output_base/ccpa.t12z.grid3.24h.f00.nc ]; then
           cp -v $output_base/ccpa.t12z.grid3.24h.f00.nc $COMOUTgefs/.
         fi
@@ -538,7 +539,7 @@ if [ $modnam = gefs_apcp06h ] ; then
              echo "WARNING: $gefs does not exist"
            fi
          fi
-         if [ $SENDCOM="YES" ] ; then
+         if [ $SENDCOM = "YES" ] ; then
            if [ -s $WORKtask/gefs.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 ]; then
              cp -v $WORKtask/gefs.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 $COMOUTgefs/gefs.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2
            fi
@@ -591,7 +592,7 @@ if [ $modnam = gefs_apcp24h ] ; then
       done
     done
 
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       for FILE in ${output_base}/*.nc ; do
         if [ -s $FILE ]; then
           cp -v $FILE $COMOUTgefs/.
@@ -614,7 +615,7 @@ if [ $modnam = cmce_apcp06h ] ; then
          if [ -s $cmce ]; then
            $WGRIB2 -match "APCP" $cmce | $WGRIB2 -i $cmce -grib $WORKtask/cmce.ens${mb}.t${ihour}z.grid4.06h.f${hhh}.grib2
 	   $WGRIB2 $WORKtask/cmce.ens${mb}.t${ihour}z.grid4.06h.f${hhh}.grib2 -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2
-           if [ $SENDCOM="YES" ] ; then
+           if [ $SENDCOM = "YES" ] ; then
              if [ -s $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 ]; then  
                cp -v $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2
              fi
@@ -669,7 +670,7 @@ if [ $modnam = cmce_apcp24h ] ; then
          unset lead_arr
       done
     done
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
       for FILE in ${output_base}/*.nc ; do
         if [ -s $FILE ]; then  
           cp -v $FILE $COMOUTcmce/.
@@ -710,7 +711,7 @@ if [ $modnam = ecme_apcp24h ] ; then
        fi   
        unset lead_arr
      done
-     if [ $SENDCOM="YES" ] ; then
+     if [ $SENDCOM = "YES" ] ; then
        for FILE in ${output_base}/*.nc ; do
          if [ -s $FILE ]; then
            cp -v $FILE $COMOUTecme/.
@@ -728,7 +729,7 @@ if [ $modnam = nohrsc24h ] ; then
     snowfall=$DCOMINnohrsc/${vday}/wgrbbul/nohrsc_snowfall/sfav2_CONUS_24h_${vday}${ihour}_grid184.grb2
     if [ -s $snowfall ] ; then
       cp -v $snowfall $WORKtask/nohrsc.t${ihour}z.grid184.grb2
-      if [ $SENDCOM="YES" ] ; then
+      if [ $SENDCOM = "YES" ] ; then
         if [ -s $WORKtask/nohrsc.t${ihour}z.grid184.grb2 ]; then
           cp -v $WORKtask/nohrsc.t${ihour}z.grid184.grb2 $COMOUTgefs/nohrsc.t${ihour}z.grid184.grb2
         fi
@@ -782,7 +783,7 @@ if [ $modnam = gefs_snow24h ] ; then
        fi
        unset lead_arr
      done
-     if [ $SENDCOM="YES" ] ; then
+     if [ $SENDCOM = "YES" ] ; then
        for FILE in $output_base/*.nc ; do
          if [ -s $FILE ]; then 
            cp -v $FILE $COMOUTgefs/.
@@ -828,7 +829,7 @@ if [ $modnam = cmce_snow24h ] ; then
        fi
        unset lead_arr
      done
-     if [ $SENDCOM="YES" ] ; then
+     if [ $SENDCOM = "YES" ] ; then
        for FILE in $output_base/*.nc ; do
          if [ -s $FILE ]; then
            cp -v $FILE $COMOUTcmce/.
@@ -871,7 +872,7 @@ if [ $modnam = ecme_snow24h ] ; then
        fi  
        unset lead_arr
      done
-     if [ $SENDCOM="YES" ] ; then
+     if [ $SENDCOM = "YES" ] ; then
        for FILE in $output_base/ecme*.nc ; do
          if [ -s $FILE ]; then
            cp -v $FILE $COMOUTecme
@@ -899,7 +900,7 @@ if [ $modnam = gfs ] ; then
         fi
       else
         $WGRIB2 $gfs | grep "HGT:500 mb" | $WGRIB2 -i $gfs -grib $WORKtask/gfs.t${ihour}z.grid3.f${hhh}.grib2
-        if [ $SENDCOM="YES" ] ; then
+        if [ $SENDCOM = "YES" ] ; then
           if [ -s $WORKtask/gfs.t${ihour}z.grid3.f${hhh}.grib2 ]; then
             cp -v $WORKtask/gfs.t${ihour}z.grid3.f${hhh}.grib2 $COMOUTgefs/gfs.t${ihour}z.grid3.f${hhh}.grib2
           fi
@@ -939,7 +940,7 @@ if [ $modnam = osi_saf ] ; then
     else
       echo "OSI_SAF NH and SH datasets exist" 
       python ${USHevs}/global_ens/global_ens_sea_ice_prep.py
-      if [ $SENDCOM="YES" ] ; then
+      if [ $SENDCOM = "YES" ] ; then
         for FILE in $WORKtask/atmos.${INITDATE}/osi_saf/*.nc ; do
           if [ -s $FILE ]; then
             cp -v $FILE $COMOUTosi_saf/.
@@ -995,7 +996,7 @@ if [ $modnam = gefs_icec24h ] ; then
        unset lead_arr
      done
    done
-   if [ $SENDCOM="YES" ] ; then
+   if [ $SENDCOM = "YES" ] ; then
      for FILE in $output_base/gefs*icec*.nc ; do
        if [ -s $FILE ]; then
          cp -v $FILE $COMOUTgefs/.
@@ -1027,7 +1028,7 @@ if [ $modnam = gefs_icec7day ] ; then
        done
      done
    done
-   if [ $SENDCOM="YES" ] ; then
+   if [ $SENDCOM = "YES" ] ; then
      for FILE in $output_base/gefs*icec*.nc ; do
        if [ -s $FILE ]; then
          cp -v $FILE $COMOUTgefs/.
@@ -1083,7 +1084,7 @@ if [ $modnam = gefs_sst24h ] ; then
          unset lead_arr
        done
     done
-    if [ $SENDCOM="YES" ] ; then
+    if [ $SENDCOM = "YES" ] ; then
        for FILE in $output_base/gefs*sst*.nc ; do
          if [ -s $FILE ]; then
            cp -v $FILE $COMOUTgefs
