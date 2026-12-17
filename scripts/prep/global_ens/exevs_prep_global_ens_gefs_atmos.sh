@@ -17,7 +17,8 @@
 #           5. Store the well-formed analysis/observation files and smaller ensemble
 #              member files in the evs prep sub-directory prep/global_ens/atmos.YYYYMMDD. 
 # 
-# Updated: 04/16/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
+# Updated: 12/17/2026 by Mallory Row (mallory.row@noaa.gov)
+#          04/16/2025 by L. Gwen Chen (lichuan.chen@noaa.gov)
 #          11/15/2023 by Binbin Zhou, Lynker@EMC/NCEP
 #
 #*****************************************************************************************
@@ -40,27 +41,11 @@ cd $WORK
 export get_anl=${get_anl:-'yes'}
 export get_prepbufr=${get_prepbufr:-'yes'}
 export get_ccpa=${get_ccpa:-'yes'}
-export get_gefs=${get_gefs:-'yes'}
-export get_ecme=${get_ecme:-'yes'}
-export get_cmce=${get_cmce:-'yes'}
-export get_naefs=${get_naefs:-'no'}
-export get_gefs_apcp06h=${get_gefs_apcp06h:-'no'}
-export get_cmce_apcp06h=${get_cmce_apcp06h:-'yes'}
-export get_ecme_apcp06h=${get_ecme_apcp06h:-'no'}
-export get_gefs_apcp24h=${get_gefs_apcp24h:-'yes'}
-export get_cmce_apcp24h=${get_cmce_apcp24h:-'yes'}
-export get_ecme_apcp24h=${get_ecme_apcp24h:-'yes'}
-export get_gefs_snow24h=${get_gefs_snow24h:-'yes'}
-export get_cmce_snow24h=${get_cmce_snow24h:-'yes'}
-export get_ecme_snow24h=${get_ecme_snow24h:-'yes'}
 export get_nohrsc24h=${get_nohrsc24h:-'yes'}
-export get_gefs_icec=${get_gefs_icec:-'yes'}
-export get_gefs_icec24h=${get_gefs_icec24h:-'yes'}
-export get_gfs=${get_gfs:-'yes'}
-export get_osi_saf=${get_osi_saf:-'yes'}
-export get_forecast=${get_forecast:-'yes'}
 export get_ghrsst=${get_ghrsst:-'yes'}
-export get_gefs_sst24h=${get_gefs_sst24h:-'yes'}
+export get_osi_saf=${get_osi_saf:-'yes'}
+export get_gfs=${get_gfs:-'yes'}
+export get_forecast=${get_forecast:-'yes'}
 
 export vday=$INITDATE
 
@@ -209,6 +194,20 @@ fi
 #   This job will take most of the runtime
 #*****************************************************
 if [ $get_forecast = yes ] ; then
+  export get_gefs=${get_gefs:-'yes'}
+  export get_ecme=${get_ecme:-'yes'}
+  export get_cmce=${get_cmce:-'yes'}
+  export get_gefs_apcp06h=${get_gefs_apcp06h:-'no'}
+  export get_cmce_apcp06h=${get_cmce_apcp06h:-'no'}
+  export get_ecme_apcp06h=${get_ecme_apcp06h:-'no'}
+  export get_gefs_apcp24h=${get_gefs_apcp24h:-'yes'}
+  export get_cmce_apcp24h=${get_cmce_apcp24h:-'yes'}
+  export get_ecme_apcp24h=${get_ecme_apcp24h:-'yes'}
+  export get_gefs_snow24h=${get_gefs_snow24h:-'yes'}
+  export get_cmce_snow24h=${get_cmce_snow24h:-'yes'}
+  export get_ecme_snow24h=${get_ecme_snow24h:-'yes'}
+  export get_gefs_icec24h=${get_gefs_icec24h:-'yes'}
+  export get_gefs_sst24h=${get_gefs_sst24h:-'yes'}
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_forecast_data.completed ] ; then
     $USHevs/${COMPONENT}/evs_global_ens_${RUN}_prep.sh
@@ -232,12 +231,3 @@ if [ $SENDCOM = YES ] ; then
 fi
 
 fi # end of check restart for all tasks
-
-#**********************************************************
-# The default get_naefs=no. This task is run in another job
-#   exevs_global_ens_naefs_atmos_prep.sh 
-#**********************************************************
-if [ $get_naefs = yes ] ; then
-  $USHevs/${COMPONENT}/evs_gens_${RUN}_g2g_prep_naefs.sh
-  export err=$?; err_chk
-fi
