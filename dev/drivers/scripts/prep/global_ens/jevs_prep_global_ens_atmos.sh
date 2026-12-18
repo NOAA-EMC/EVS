@@ -3,8 +3,8 @@
 #PBS -S /bin/bash
 #PBS -q dev
 #PBS -A VERF-DEV
-#PBS -l walltime=06:00:00
-#PBS -l place=vscatter:exclhost,select=2:ncpus=42:mem=220GB
+#PBS -l walltime=00:45:00
+#PBS -l place=exclhost,select=1:ncpus=128:mem=350GB
 #PBS -l debug=true
 
 set -x
