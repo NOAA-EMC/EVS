@@ -286,8 +286,6 @@ if [ $modnam = gefs ] ; then
         typeset -Z3 hhh
         gefs=$origin/gep${mb}.t${ihour}z.pgrb2a.0p50.f${hhh}
         gefs_cvc=$origin_cvc/gep${mb}.t${ihour}z.pgrb2b.0p50.f${hhh} 
-        >$WORKtask/gefs.upper.${ihour}.${mb}.${hhh}
-        >$WORKtask/gefs.sfc.${ihour}.${mb}.${hhh}
         if [ -s $gefs ]; then
           grabgefs=${tmpDir}/grabgefs.${ihour}.${mb}.${hhh}
           x=${tmpDir}/x.${ihour}.${mb}.${hhh}
@@ -398,8 +396,6 @@ if [ $modnam = cmce ] ; then
         h3=$nfhrs
         typeset -Z3 h3
         cmce=$origin/cmc_gep${mb}.t${ihour}z.pgrb2a.0p50.f${h3}
-        >$WORKtask/cmce.upper.${ihour}.${mb}.${h3}
-        >$WORKtask/cmce.sfc.${ihour}.${mb}.${h3}
         if [ ! -s $cmce ]; then
           echo "WARNING: $cmce is not available"
           if [ $SENDMAIL = YES ]; then
@@ -413,19 +409,7 @@ if [ $modnam = cmce ] ; then
 	  grabcmce=${tmpDir}/grabcmce.${ihour}.${mb}.${h3}
 	  $WGRIB2 $cmce | grep --file=${pat} | $WGRIB2 -i $cmce -grib ${grabcmce}
 
-	  #****************************************************************************************
-	  # Notes:
-	  #   1. SPFH is still not available. So close this one
-          #      $WGRIB2 $cmce | grep "SPFH:" | $WGRIB2 -i $cmce -grib ${grabcmce}
-          #      cat ${grabcmce} >> $WORKtask/cmce.sfc.${ihour}.${mb}.${h3}
-          #      echo "cmce.upper" | $EXECevs_g2g/evs_g2g_adjustCMC.x
-          #      cat $WORKtask/cmce.sfc >> $WORKtask/cmce.upper.adjusted
-          #
-          #   2. Since MET uses string of field name to read data, adjustment of upper level
-	  #      fields for CMCE members is not needed
-          #
-          #   3. Use WGRIB2 to reverse N-S grid direction and convert 0.5x0.5 deg to 1x1 deg
-	  #****************************************************************************************
+          # Use WGRIB2 to reverse N-S grid direction and convert 0.5x0.5 deg to 1x1 deg
           $WGRIB2 ${grabcmce} -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2
           if [ $SENDCOM = "YES" ] ; then
             if [ -s $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.f${h3}.grib2 ]; then
@@ -457,9 +441,86 @@ fi
 ############################################
 if [ $modnam = ecme ] ; then
   echo "getting ECMWF ensemble member files ...."
-  export outdata=$COMOUTecme
-  for ihour in 00 12 ; do
-    $USHevs/global_ens/evs_process_atmos_ecme.sh ${vday}${ihour} ${ihour} 
+  tmpDir=$WORKtask/ecmetmp
+  mkdir -p ${tmpDir}
+  # Combined surface + upper-air pattern for E1E -> grid4
+  pat_atmos=${tmpDir}/pattern.atmos.${ihour}
+  printf '%s\n' ':10U:' ':10V:' ':2T:' ':TCC:' ':MSL:' ':2D:' > ${pat_atmos}
+  for var in ':U:kpds5=131:kpds6=100' ':V:kpds5=132:kpds6=100' ':GH:kpds5=156:kpds6=100' ':T:kpds5=130:kpds6=100' ':R:kpds5=157:kpds6=100' ; do
+    for level in 50 100 200 300 400 500 700 850 925 1000 ; do
+      echo "${var}:kpds7=${level}" >> ${pat_atmos}
+    done
+  done
+  # Combined APCP + Snow pattern for E1E -> grid4_apcp
+  pat_apcp=${tmpDir}/pattern.apcp.${ihour}
+  printf '%s\n' ':TP:' ':SF:' > ${pat_apcp}
+
+  yyyymmdd=$vday
+  mm=${vday:4:2}
+  dd=${vday:6:2}
+  for ihour in $gens_ihour ; do
+      ymdh=${yyyymmdd}${ihour}
+      imdh=${mm}${dd}${ihour}
+      hourinc=$fhr_beg
+      while [ ${hourinc} -le ${fhr_end} ] ; do
+        vymdh=$(${NDATE} ${hourinc} ${ymdh})
+        vmdh=${vymdh:4:6}
+        h3=${hourinc}
+        typeset -Z3 h3
+        
+        # Single-pass E1E inventory -> extract atmos + apcp subsets for 50 mbrs
+        E1E=${DCOMINecmwf}/$yyyymmdd/wgrbbul/ecmwf/E1E${imdh}00${vmdh}00${ECMWF_FILE_EXT}
+        if [ ! -s $E1E ] ; then
+          echo "WARNING: $E1E is not available"
+          if [ "$SENDMAIL" = "YES" ] ; then
+            export subject="ECME Data Missing for EVS ${COMPONENT}"
+            echo "Warning: No ECME data for ${ymdh}" > mailmsg
+            echo "Missing files are in $E1E" >> mailmsg
+            echo "Job ID: $jobid" >> mailmsg
+            cat mailmsg | mail -s "$subject" $MAILTO
+          fi
+        else
+          inv_e1e=${tmpDir}/E1E.${hourinc}.inv
+          $WGRIB $E1E > ${inv_e1e}
+          grep -F -f ${pat_atmos} ${inv_e1e} | $WGRIB -i -grib $E1E -o ${tmpDir}/E1E_atmos.${hourinc}
+          grep -F -f ${pat_apcp}  ${inv_e1e} | $WGRIB -i -grib $E1E -o ${tmpDir}/E1E_apcp.${hourinc}
+          chmod 640 ${tmpDir}/E1E_atmos.${hourinc} ${tmpDir}/E1E_apcp.${hourinc}
+          chgrp rstprod ${tmpDir}/E1E_atmos.${hourinc} ${tmpDir}/E1E_apcp.${hourinc}
+
+          # Cache subset inventories once instead of re-scanning 50x per file
+          $WGRIB ${tmpDir}/E1E_atmos.${hourinc} > ${tmpDir}/E1E_atmos.${hourinc}.inv
+          $WGRIB ${tmpDir}/E1E_apcp.${hourinc}  > ${tmpDir}/E1E_apcp.${hourinc}.inv
+
+          mbr=1
+          while [ ${mbr} -le 50 ] ; do
+            m2=$mbr
+            typeset -Z2 m2
+
+            out_atmos=$WORKtask/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
+            out_apcp=$WORKtask/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
+
+            grep -F "forecast ${mbr}:" ${tmpDir}/E1E_atmos.${hourinc}.inv | $WGRIB -i -grib ${tmpDir}/E1E_atmos.${hourinc} -o ${out_atmos}
+            grep -F "forecast ${mbr}:" ${tmpDir}/E1E_apcp.${hourinc}.inv  | $WGRIB -i -grib ${tmpDir}/E1E_apcp.${hourinc}  -o ${out_apcp}
+            chmod 640 ${out_atmos} ${out_apcp}
+            chgrp rstprod ${out_atmos} ${out_apcp}
+
+            if [ "$SENDCOM" = "YES" ] ; then
+              if [ -s ${out_atmos} ] ; then
+                cp -v ${out_atmos} $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
+                chmod 640 $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
+                chgrp rstprod $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4.f${h3}.grib1
+              fi
+              if [ -s ${out_apcp} ] ; then
+                cp -v ${out_apcp} $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
+                chmod 640 $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
+                chgrp rstprod $COMOUTecme/ecme.ens${m2}.t${ihour}z.grid4_apcp.f${h3}.grib1
+              fi
+            fi
+            mbr=$((mbr + 1))
+          done
+        fi
+        hourinc=$((hourinc + 12))
+      done
   done 
 fi
 
@@ -702,16 +763,16 @@ if [ $modnam = cmce_apcp24h ] ; then
       for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
          typeset -a lead_arr
          for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
-           file1=cmce.ens${mb}.t${ihour}z.grid3.06h.f${lead_chk}.grib2
+           file1=cmce.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
            if [ $lead_chk -ge 108 ]; then
-             file2=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-6))).grib2
-             file3=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-12))).grib2
-             file4=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-18))).grib2
+             file2=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-6))).grib2
+             file3=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-12))).grib2
+             file4=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-18))).grib2
            else
              strip_lead_chk=$(echo $lead_chk | sed 's/^0*//')
-             file2=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-6))).grib2
-             file3=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-12))).grib2
-             file4=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-18))).grib2
+             file2=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-6))).grib2
+             file3=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-12))).grib2
+             file4=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-18))).grib2
            fi 
            if [ -s $COMOUTcmce/$file1 -a\
                 -s $COMOUTcmce/$file2 -a\
@@ -719,7 +780,7 @@ if [ $modnam = cmce_apcp24h ] ; then
                 -s $COMOUTcmce/$file4 ] ; then
              lead_arr[${#lead_arr[*]}+1]=${lead_chk}
            else
-             echo "WARNING: $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.06h.f*.grib2 does not exist"
+             echo "WARNING: $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.f*.grib2 does not exist"
 	   fi
          done
          lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
@@ -746,7 +807,7 @@ if [ $modnam = ecme_apcp24h ] ; then
   export ihour
   export mb
   export modelpath=$COMOUTecme
-  for ihour in 00 12 ; do
+  for ihour in $gens_ihour ; do
      export output_base=${WORKtask}/precip/ecme_apcp24h.${ihour}
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 ; do
        typeset -a lead_arr
@@ -907,7 +968,7 @@ if [ $modnam = ecme_snow24h ] ; then
    export model=ecme
    export modelpath=$COMOUTecme
    export lead
-   for ihour in 00 12 ; do
+   for ihour in $gens_ihour ; do
      export output_base=${WORKtask}/snow/ecme_snow24h.${ihour}
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 ; do
        typeset -a lead_arr
@@ -1053,38 +1114,6 @@ if [ $modnam = gefs_icec24h ] ; then
          ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_ICEC.conf
        fi  
        unset lead_arr
-     done
-   done
-   if [ $SENDCOM = "YES" ] ; then
-     for FILE in $output_base/gefs*icec*.nc ; do
-       if [ -s $FILE ]; then
-         cp -v $FILE $COMOUTgefs/.
-       fi
-     done
-   fi
-fi
-
-###########################################################################
-# Get GEFS members sea-ice concentration weekly average through PcpCombine
-###########################################################################
-if [ $modnam = gefs_icec7day ] ; then
-   export output_base=${WORKtask}/gefs_icec7day
-   export model=gefs
-   export modelpath=$COMOUTgefs
-   export lead
-   export ihour
-   export mb
-   export accum=168	
-   for ihour in 00 ; do
-     for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 ; do
-       if [ $ihour = 00 ] ; then
-         export leads='168 192 216 240 264 288 312 336 360 384'
-       elif [ $ihour = 12 ] ; then 
-         export leads='180 204 228 252 276 300 324 348 372'
-       fi
-       for lead in $leads; do
-         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_ICEC.conf  
-       done
      done
    done
    if [ $SENDCOM = "YES" ] ; then
