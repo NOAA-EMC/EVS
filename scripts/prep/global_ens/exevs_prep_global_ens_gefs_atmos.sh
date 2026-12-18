@@ -537,8 +537,8 @@ if [ $run_mpi = yes ] ; then
     cat run_get_all_gens_snow24h_poe.sh >> run_get_all_gens_derived_poe.sh
   fi
 
-  if [ -s run_get_all_gens_icec_poe.sh ] ; then
-    cat run_get_all_gens_icec_poe.sh >> run_get_all_gens_derived_poe.sh
+  if [ -s run_get_all_gens_icec24h_poe.sh ] ; then
+    cat run_get_all_gens_icec24h_poe.sh >> run_get_all_gens_derived_poe.sh
   fi
 
   if [ -s run_get_all_gens_sst24h_poe.sh ] ; then
@@ -572,9 +572,9 @@ else
     export err=$?; err_chk
   fi
 
-  if [ -s run_get_all_gens_icec_poe.sh ] ; then
-    chmod +x run_get_all_gens_icec_poe.sh
-    ${DATA}/run_get_all_gens_icec_poe.sh
+  if [ -s run_get_all_gens_icec24h_poe.sh ] ; then
+    chmod +x run_get_all_gens_icec24h_poe.sh
+    ${DATA}/run_get_all_gens_icec24h_poe.sh
     export err=$?; err_chk
   fi
 
