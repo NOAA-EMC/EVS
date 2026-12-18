@@ -763,16 +763,16 @@ if [ $modnam = cmce_apcp24h ] ; then
       for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
          typeset -a lead_arr
          for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
-           file1=cmce.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
+           file1=cmce.ens${mb}.t${ihour}z.grid3.06h.f${lead_chk}.grib2
            if [ $lead_chk -ge 108 ]; then
-             file2=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-6))).grib2
-             file3=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-12))).grib2
-             file4=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-18))).grib2
+             file2=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-6))).grib2
+             file3=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-12))).grib2
+             file4=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-18))).grib2
            else
              strip_lead_chk=$(echo $lead_chk | sed 's/^0*//')
-             file2=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-6))).grib2
-             file3=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-12))).grib2
-             file4=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((strip_lead_chk-18))).grib2
+             file2=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-6))).grib2
+             file3=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-12))).grib2
+             file4=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((strip_lead_chk-18))).grib2
            fi 
            if [ -s $COMOUTcmce/$file1 -a\
                 -s $COMOUTcmce/$file2 -a\
@@ -780,7 +780,7 @@ if [ $modnam = cmce_apcp24h ] ; then
                 -s $COMOUTcmce/$file4 ] ; then
              lead_arr[${#lead_arr[*]}+1]=${lead_chk}
            else
-             echo "WARNING: $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.f*.grib2 does not exist"
+             echo "WARNING: $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.06h.f*.grib2 does not exist"
 	   fi
          done
          lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
@@ -797,6 +797,34 @@ if [ $modnam = cmce_apcp24h ] ; then
         fi
       done
     fi
+fi
+
+############################################
+# Get CMCE members APCP 6 hour accumulation
+############################################
+if [ $modnam = cmce_apcp06h ] ; then
+   for ihour in $gens_ihour ; do
+     for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
+       typeset -Z3 hhh
+       fhr=06
+       while [ $fhr -le 384 ] ; do
+         hhh=$fhr
+         cmce=$COMINcmce/cmce.$vday/$ihour/pgrb2ap5/cmc_gep${mb}.t${ihour}z.pgrb2a.0p50.f${hhh}
+         if [ -s $cmce ]; then
+           $WGRIB2 -match "APCP" $cmce | $WGRIB2 -i $cmce -grib $WORKtask/cmce.ens${mb}.t${ihour}z.grid4.06h.f${hhh}.grib2
+	   $WGRIB2 $WORKtask/cmce.ens${mb}.t${ihour}z.grid4.06h.f${hhh}.grib2 -set_grib_type same -new_grid_winds earth -new_grid ncep grid 003 $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2
+           if [ $SENDCOM="YES" ] ; then
+             if [ -s $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 ]; then
+               cp -v $WORKtask/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2 $COMOUTcmce/cmce.ens${mb}.t${ihour}z.grid3.06h.f${hhh}.grib2
+             fi
+           fi
+         else
+           echo "WARNING: $cmce does not exist"
+         fi
+         fhr=$((fhr+6))
+       done
+     done
+   done
 fi
 
 ################################################################

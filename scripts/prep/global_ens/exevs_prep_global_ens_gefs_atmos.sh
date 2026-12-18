@@ -51,6 +51,7 @@ export get_gefs_snow24h=${get_gefs_snow24h:-'yes'}
 export get_gefs_icec24h=${get_gefs_icec24h:-'yes'}
 export get_gefs_sst24h=${get_gefs_sst24h:-'yes'}
 export get_cmce=${get_cmce:-'yes'}
+export get_cmce_apcp06h=${get_cmce_apcp06h:-'yes'}
 export get_cmce_apcp24h=${get_cmce_apcp24h:-'yes'}
 export get_cmce_snow24h=${get_cmce_snow24h:-'yes'}
 export get_ecme=${get_ecme:-'yes'}
@@ -367,6 +368,27 @@ if [ $get_cmce = yes ] ; then
         echo "${DATA}/get_data_cmce_${ihour}_${fhr_range}.sh" >> run_get_all_gens_atmos_poe.sh
       fi
     done
+  done
+fi
+
+#****************************************
+# Build sub-task scripts for CMCE 6h APCP
+#****************************************
+if [ $get_cmce_apcp06h = yes ] ; then
+  for ihour in 00 12 ; do
+    >get_data_cmce_${ihour}_apcp06h.sh
+    # Check for restart: if this task has been completed in the previous run, then skip it
+    if [ ! -e $COMOUTcompleted/get_data_cmce_${ihour}_apcp06h.completed ] ; then
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $ihour 0 384" >> get_data_cmce_${ihour}_apcp06h.sh
+      # Indicate this task is completed for restart
+      echo ">$WORK/completed/get_data_cmce_${ihour}_apcp06h.completed" >> get_data_cmce_${ihour}_apcp06h.sh
+      echo "echo "get_data_cmce_${ihour}_apcp06h task is completed" >> $WORK/completed/get_data_cmce_${ihour}_apcp06h.completed" >> get_data_cmce_${ihour}_apcp06h.sh
+      echo "if [ $SENDCOM = YES ] ; then" >> get_data_cmce_${ihour}_apcp06h.sh
+      echo "  cp -f $WORK/completed/get_data_cmce_${ihour}_apcp06h.completed $COMOUTcompleted" >> get_data_cmce_${ihour}_apcp06h.sh
+      echo "fi" >> get_data_cmce_${ihour}_apcp06h.sh
+      chmod +x get_data_cmce_${ihour}_apcp06h.sh
+      echo "${DATA}/get_data_cmce_${ihour}_apcp06h.sh" >> run_get_all_gens_atmos_poe.sh
+    fi
   done
 fi
 
