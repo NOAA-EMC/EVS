@@ -681,9 +681,14 @@ if [ $modnam = gefs_apcp24h ] ; then
     export mb
     export lead
     for ihour in $gens_ihour ; do
+      if [ $ihour = 00 ]; then
+        lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372"
+      elif [ $ihour = 12 ]; then
+        lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384"
+      fi
       for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 ; do
         typeset -a lead_arr
-        for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
+        for lead_chk in $lead_chk_list; do
           file1=gefs.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
           if [ $lead_chk -ge 108 ]; then
              file2=gefs.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-6))).grib2
@@ -760,9 +765,14 @@ if [ $modnam = cmce_apcp24h ] ; then
     export ihour
     export mb
     for ihour in $gens_ihour ; do
+      if [ $ihour = 00 ]; then
+        lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372"
+      elif [ $ihour = 12 ]; then
+        lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384"
+      fi
       for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
          typeset -a lead_arr
-         for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
+         for lead_chk in $lead_chk_list; do
            file1=cmce.ens${mb}.t${ihour}z.grid3.06h.f${lead_chk}.grib2
            if [ $lead_chk -ge 108 ]; then
              file2=cmce.ens${mb}.t${ihour}z.grid3.06h.f$(printf '%03d' $((lead_chk-6))).grib2
@@ -836,10 +846,15 @@ if [ $modnam = ecme_apcp24h ] ; then
   export mb
   export modelpath=$COMOUTecme
   for ihour in $gens_ihour ; do
+     if [ $ihour = 00 ]; then
+       lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372"
+     elif [ $ihour = 12 ]; then
+       lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360"
+     fi
      export output_base=${WORKtask}/precip/ecme_apcp24h.${ihour}
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 ; do
        typeset -a lead_arr
-       for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360; do
+       for lead_chk in $lead_chk_list; do
          file1=ecme.ens${mb}.t${ihour}z.grid4_apcp.f${lead_chk}.grib1
          if [ $lead_chk -ge 108 ]; then
            file2=ecme.ens${mb}.t${ihour}z.grid4_apcp.f$(printf '%03d' $((lead_chk-24))).grib1
@@ -907,9 +922,14 @@ if [ $modnam = gefs_snow24h ] ; then
    export modelpath=$COMOUTgefs
    export snow
    for ihour in $gens_ihour ; do
+     if [ $ihour = 00 ]; then
+       lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372" 
+     elif [ $ihour = 12 ]; then
+       lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384"
+     fi
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 ; do
        typeset -a lead_arr
-       for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
+       for lead_chk in $lead_chk_list; do
          file1=gefs.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
          if [ $lead_chk -ge 108 ]; then
            file2=gefs.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-24))).grib2
@@ -953,9 +973,14 @@ if [ $modnam = cmce_snow24h ] ; then
   export snow
   export lead
   for ihour in $gens_ihour ; do
+     if [ $ihour = 00 ]; then
+       lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372"
+     elif [ $ihour = 12 ]; then
+       lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384"
+     fi
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
        typeset -a lead_arr
-       for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360 372 384; do
+       for lead_chk in $lead_chk_list; do
          file1=cmce.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
          if [ $lead_chk -ge 108 ]; then
            file2=cmce.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-24))).grib2
@@ -997,10 +1022,15 @@ if [ $modnam = ecme_snow24h ] ; then
    export modelpath=$COMOUTecme
    export lead
    for ihour in $gens_ihour ; do
+     if [ $ihour = 00 ]; then
+       lead_chk_list="036 060 084 108 132 156 180 204 228 252 276 300 324 348 372"
+     elif [ $ihour = 12 ]; then
+       lead_chk_list="024 048 072 096 120 144 168 192 216 240 264 288 312 336 360"
+     fi
      export output_base=${WORKtask}/snow/ecme_snow24h.${ihour}
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 ; do
        typeset -a lead_arr
-       for lead_chk in 024 036 048 060 072 084 096 108 120 132 144 156 168 180 192 204 216 228 240 252 264 276 288 300 312 324 336 348 360; do
+       for lead_chk in $lead_chk_list; do
          file1=ecme.ens${mb}.t${ihour}z.grid4_apcp.f${lead_chk}.grib1
          if [ $lead_chk -ge 108 ]; then
            file2=ecme.ens${mb}.t${ihour}z.grid4_apcp.f$(printf '%03d' $((lead_chk-24))).grib1
