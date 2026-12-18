@@ -370,19 +370,28 @@ fi
 #****************************************
 if [ $get_cmce_apcp06h = yes ] ; then
   for ihour in 00 12 ; do
-    >get_data_cmce_${ihour}_apcp06h.sh
-    # Check for restart: if this task has been completed in the previous run, then skip it
-    if [ ! -e $COMOUTcompleted/get_data_cmce_${ihour}_apcp06h.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $ihour 0 384" >> get_data_cmce_${ihour}_apcp06h.sh
-      # Indicate this task is completed for restart
-      echo ">$WORK/completed/get_data_cmce_${ihour}_apcp06h.completed" >> get_data_cmce_${ihour}_apcp06h.sh
-      echo "echo "get_data_cmce_${ihour}_apcp06h task is completed" >> $WORK/completed/get_data_cmce_${ihour}_apcp06h.completed" >> get_data_cmce_${ihour}_apcp06h.sh
-      echo "if [ $SENDCOM = YES ] ; then" >> get_data_cmce_${ihour}_apcp06h.sh
-      echo "  cp -f $WORK/completed/get_data_cmce_${ihour}_apcp06h.completed $COMOUTcompleted" >> get_data_cmce_${ihour}_apcp06h.sh
-      echo "fi" >> get_data_cmce_${ihour}_apcp06h.sh
-      chmod +x get_data_cmce_${ihour}_apcp06h.sh
-      echo "${DATA}/get_data_cmce_${ihour}_apcp06h.sh" >> run_get_all_gens_atmos_poe.sh
-    fi
+    for i in {1..16}; do
+      fhr_range="range${i}"
+      fhr_end=$(( i * 24 ))
+      if (( i == 1 )); then
+        fhr_beg="06"
+      else
+        fhr_beg=$(( fhr_end - 18 ))
+      fi
+      >get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+      # Check for restart: if this task has been completed in the previous run, then skip it
+      if [ ! -e $COMOUTcompleted/get_data_cmce_${ihour}_${fhr_range}_apcp06h.completed ] ; then
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $ihour $fhr_beg $fhr_end" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        # Indicate this task is completed for restart
+        echo ">$WORK/completed/get_data_cmce_${ihour}_${fhr_range}_apcp06h.completed" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        echo "echo "get_data_cmce_${ihour}_${fhr_range}_apcp06h task is completed" >> $WORK/completed/get_data_cmce_${ihour}_${fhr_range}_apcp06h.completed" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        echo "if [ $SENDCOM = YES ] ; then" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        echo "  cp -f $WORK/completed/get_data_cmce_${ihour}_${fhr_range}_apcp06h.completed $COMOUTcompleted" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        echo "fi" >> get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        chmod +x get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh
+        echo "${DATA}/get_data_cmce_${ihour}_${fhr_range}_apcp06h.sh" >> run_get_all_gens_atmos_poe.sh
+      fi
+    done
   done
 fi
 
@@ -518,7 +527,7 @@ if [ $run_mpi = yes ] ; then
   # Run jobs for raw ensemble forecasts
   if [ -s run_get_all_gens_atmos_poe.sh ] ; then
     chmod +x run_get_all_gens_atmos_poe.sh 
-    mpiexec -n 96 -ppn 96 --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_atmos_poe.sh
+    mpiexec -n 128 -ppn 128 --cpu-bind verbose,core cfp ${DATA}/run_get_all_gens_atmos_poe.sh
     export err=$?; err_chk
   fi
 

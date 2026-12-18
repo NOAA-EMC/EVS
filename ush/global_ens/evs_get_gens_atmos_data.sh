@@ -806,8 +806,8 @@ if [ $modnam = cmce_apcp06h ] ; then
    for ihour in $gens_ihour ; do
      for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 ; do
        typeset -Z3 hhh
-       fhr=06
-       while [ $fhr -le 384 ] ; do
+       fhr=$fhr_beg
+       while [ $fhr -le $fhr_end ] ; do
          hhh=$fhr
          cmce=$COMINcmce/cmce.$vday/$ihour/pgrb2ap5/cmc_gep${mb}.t${ihour}z.pgrb2a.0p50.f${hhh}
          if [ -s $cmce ]; then
