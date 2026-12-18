@@ -74,12 +74,6 @@ export GRID2OBS_CONF=$PARMevs/metplus_config/stats/${COMPONENT}/${RUN}_grid2obs
 export ENS_LIST=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
 export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
 
-# Check if all prep sub-tasks are completed in the previous runs
-if [ -s $COMOUTcompleted/prep_completed ] ; then
-   echo "Prep was already completed"
-   exit 0
-fi
-
 mkdir -p $WORK/completed
 ##############################################
 # Work through observations
@@ -584,13 +578,4 @@ else
     export err=$?; err_chk
   fi
 
-fi
-
-
-# Indicate all tasks are completed 
->$WORK/completed/prep_completed
-echo "All prep tasks are completed" >> $WORK/completed/prep_completed
-
-if [ $SENDCOM = YES ] ; then
-  cp -f $WORK/completed/prep_completed $COMOUTcompleted
 fi
