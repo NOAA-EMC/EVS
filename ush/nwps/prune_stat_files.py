@@ -91,6 +91,7 @@ def prune_data(data_dir, prune_dir, tmp_dir, output_base_template, valid_range,
           "Pruning "+data_dir+" files for model "+model+", vx_mask "
           +vx_mask+", variable "+'/'.join(fcst_var_names)+", line_type "
           +line_type
+      )
       # Prune the MET .stat files and write to new file
       met_stat_files_cmd = ' '.join(
           shlex.quote(str(met_stat_file)) for met_stat_file in met_stat_files
