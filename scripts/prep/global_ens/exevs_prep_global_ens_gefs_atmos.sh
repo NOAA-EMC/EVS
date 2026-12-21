@@ -210,14 +210,10 @@ fi
 # Work through ensemble forecasts
 ##############################################
 #*************************************************************
-# Build 6 poe scripts to collect their sub-tasks, respectively
+# Build 2 poe scripts to collect their sub-tasks, respectively
 #*************************************************************
 >run_get_all_gens_atmos_poe.sh
 >run_get_all_gens_derived_poe.sh
->run_get_all_gens_apcp24h_poe.sh
->run_get_all_gens_snow24h_poe.sh
->run_get_all_gens_icec24h_poe.sh
->run_get_all_gens_sst24h_poe.sh
 
 #*******************************************
 # Build sub-task scripts for GEFS atmosphere
@@ -267,7 +263,7 @@ if [ $get_gefs_apcp24h = yes ] ; then
         echo "  cp -f $WORK/completed/get_data_gefs_apcp24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_gefs_apcp24h_c${ihour}z_fhrrange1.sh
         echo "fi" >> get_data_gefs_apcp24h_c${ihour}z_fhrrange1.sh
         chmod +x get_data_gefs_apcp24h_c${ihour}z_fhrrange1.sh
-        echo "${DATA}/get_data_gefs_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_apcp24h_poe.sh
+        echo "${DATA}/get_data_gefs_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -289,7 +285,7 @@ if [ $get_gefs_snow24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_gefs_snow24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_gefs_snow24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_gefs_snow24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_gefs_snow24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_gefs_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_snow24h_poe.sh
+      echo "${DATA}/get_data_gefs_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -311,7 +307,7 @@ if [ $get_gefs_icec24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_gefs_icec24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_gefs_icec24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_gefs_icec24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_gefs_icec24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_gefs_icec24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_icec24h_poe.sh
+      echo "${DATA}/get_data_gefs_icec24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -333,7 +329,7 @@ if [ $get_gefs_sst24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_gefs_sst24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_gefs_sst24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_gefs_sst24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_gefs_sst24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_gefs_sst24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_sst24h_poe.sh
+      echo "${DATA}/get_data_gefs_sst24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
   fi
   done
 fi
@@ -417,7 +413,7 @@ if [ $get_cmce_apcp24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_cmce_apcp24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_cmce_apcp24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_cmce_apcp24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_cmce_apcp24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_cmce_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_apcp24h_poe.sh
+      echo "${DATA}/get_data_cmce_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -439,7 +435,7 @@ if [ $get_cmce_snow24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_cmce_snow24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_cmce_snow24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_cmce_snow24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_cmce_snow24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_cmce_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_snow24h_poe.sh
+      echo "${DATA}/get_data_cmce_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -495,7 +491,7 @@ if [ $get_ecme_apcp24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_ecme_apcp24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_ecme_apcp24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_ecme_apcp24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_ecme_apcp24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_ecme_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_apcp24h_poe.sh
+      echo "${DATA}/get_data_ecme_apcp24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -517,7 +513,7 @@ if [ $get_ecme_snow24h = yes ] ; then
       echo "  cp -f $WORK/completed/get_data_ecme_snow24h_c${ihour}z_fhrrange1.completed $COMOUTcompleted" >> get_data_ecme_snow24h_c${ihour}z_fhrrange1.sh
       echo "fi" >> get_data_ecme_snow24h_c${ihour}z_fhrrange1.sh
       chmod +x get_data_ecme_snow24h_c${ihour}z_fhrrange1.sh
-      echo "${DATA}/get_data_ecme_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_snow24h_poe.sh
+      echo "${DATA}/get_data_ecme_snow24h_c${ihour}z_fhrrange1.sh" >> run_get_all_gens_derived_poe.sh
     fi
   done
 fi
@@ -535,23 +531,7 @@ if [ $run_mpi = yes ] ; then
     export err=$?; err_chk
   fi
 
-  # Run for derived output, use data from COMOUT
-  if [ -s run_get_all_gens_apcp24h_poe.sh ] ; then
-    cat run_get_all_gens_apcp24h_poe.sh >> run_get_all_gens_derived_poe.sh
-  fi
-
-  if [ -s run_get_all_gens_snow24h_poe.sh ] ; then
-    cat run_get_all_gens_snow24h_poe.sh >> run_get_all_gens_derived_poe.sh
-  fi
-
-  if [ -s run_get_all_gens_icec24h_poe.sh ] ; then
-    cat run_get_all_gens_icec24h_poe.sh >> run_get_all_gens_derived_poe.sh
-  fi
-
-  if [ -s run_get_all_gens_sst24h_poe.sh ] ; then
-    cat run_get_all_gens_sst24h_poe.sh >> run_get_all_gens_derived_poe.sh
-  fi
-
+  # Run job for derived ensemble forecasts
   if [ -s run_get_all_gens_derived_poe.sh ] ; then
     chmod +x run_get_all_gens_derived_poe.sh
     ntasks=$(wc -l < run_get_all_gens_derived_poe.sh)
@@ -567,27 +547,9 @@ else
     export err=$?; err_chk
   fi
 
-  if [ -s run_get_all_gens_apcp24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_apcp24h_poe.sh
-    ${DATA}/run_get_all_gens_apcp24h_poe.sh
-    export err=$?; err_chk
-  fi
-
-  if [ -s run_get_all_gens_snow24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_snow24h_poe.sh
-    ${DATA}/run_get_all_gens_snow24h_poe.sh
-    export err=$?; err_chk
-  fi
-
-  if [ -s run_get_all_gens_icec24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_icec24h_poe.sh
-    ${DATA}/run_get_all_gens_icec24h_poe.sh
-    export err=$?; err_chk
-  fi
-
-  if [ -s run_get_all_gens_sst24h_poe.sh ] ; then
-    chmod +x run_get_all_gens_sst24h_poe.sh
-    ${DATA}/run_get_all_gens_sst24h_poe.sh
+  if [ -s run_get_all_gens_derived_poe.sh ] ; then
+    chmod +x run_get_all_gens_derived_poe.sh
+    ${DATA}/run_get_all_gens_derived_poe.sh
     export err=$?; err_chk
   fi
 
