@@ -24,18 +24,13 @@
 set -x
 
 modnam=$1
-gens_ihour=$2
-fhr_beg=$3
-fhr_end=$4
+WORKtask=$2
+gens_ihour=$3
+fhr_beg=$4
+fhr_end=$5
 
 export vday=${INITDATE:-$PDYm2}    #for ensemble, use past-2 day as validation day
 export vdate=${vdate:-$vday$ihour}
-
-if [ -z "$gens_ihour" ] ; then
-  export WORKtask=$WORK/get_${modnam}
-else
-  export WORKtask=$WORK/get_${modnam}_${gens_ihour}z_f${fhr_beg}_to_f${fhr_end}
-fi
 
 mkdir -p $WORKtask
 cd $WORKtask

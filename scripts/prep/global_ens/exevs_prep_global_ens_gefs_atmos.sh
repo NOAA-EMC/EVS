@@ -89,13 +89,12 @@ mkdir -p $WORK/completed
 if [ $get_anl = yes ] ; then
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_anl_data.completed ] ; then
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfsanl
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfsanl $DATA/get_gfsanl
     export err=$?; err_chk
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh cmcanl
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh cmcanl $DATA/get_cmcanl
     export err=$?; err_chk
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh ecmanl
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh ecmanl $DATA/get_ecmanl
     export err=$?; err_chk
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_anl_data.completed
     echo "get_anl_data task is completed" >> $WORK/completed/get_anl_data.completed
@@ -108,9 +107,8 @@ fi
 if [ $get_prepbufr = yes ] ; then
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_prepbufr_data.completed ] ; then
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh prepbufr
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh prepbufr $DATA/get_prepbufr
     export err=$?; err_chk
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_prepbufr_data.completed
     echo "get_prepbufr_data task is completed" >> $WORK/completed/get_prepbufr_data.completed
@@ -123,9 +121,8 @@ fi
 if [ $get_ccpa = yes ] ; then
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_ccpa_data.completed ] ; then
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh ccpa
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh ccpa $DATA/get_ccpa
     export err=$?; err_chk
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_ccpa_data.completed
     echo "get_ccpa_data task is completed" >> $WORK/completed/get_ccpa_data.completed
@@ -138,9 +135,8 @@ fi
 if [ $get_nohrsc24h = yes ] ; then
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_nohrsc24h_data.completed ] ; then
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh nohrsc24h
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh nohrsc24h $DATA/get_nohrsc24h
     export err=$?; err_chk
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_nohrsc24h_data.completed
     echo "get_nohrsc24h_data task is completed" >> $WORK/completed/get_nohrsc24h_data.completed
@@ -169,7 +165,6 @@ if [ $get_ghrsst = yes ] ; then
         cat mailmsg | mail -s "$subject" $MAILTO
       fi 
     fi
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_ghrsst_data.completed
     echo "get_ghrsst_data task is completed" >> $WORK/completed/get_ghrsst_data.completed
@@ -183,9 +178,8 @@ if [ $get_osi_saf = yes ] ; then
   # Check for restart: if this task has been completed in the previous run, then skip it
   if [ ! -e $COMOUTcompleted/get_osi_saf_data.completed ] ; then
     export OBSNAME="osi_saf"
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh osi_saf
+    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh osi_saf $DATA/get_osi_saf
     export err=$?; err_chk
-
     # Indicate this task is completed for restart
     >$WORK/completed/get_osi_saf_data.completed
     echo "get_osi_saf_data task is completed" >> $WORK/completed/get_osi_saf_data.completed
@@ -205,15 +199,17 @@ fi
 if [ $get_gfs = yes ] ; then
   for ihour in 00; do
     get_gfs_task=get_data_gfs_data_c${ihour}z_fhrrange1
+    WORKget_gfs_task=$DATA/$get_gfs_task
+    >${get_gfs_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gfs_task}.completed ] ; then
-      echo "$USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs $ihour 24 384" >> ${get_gfs_task}.sh
+      echo "$USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs $WORKget_gfs_task $ihour 24 384" >> ${get_gfs_task}.sh
       echo "export err=$?; err_chk" >> ${get_gfs_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
-      echo "echo "${get_gfs_task} task is completed" >> $WORK/completed/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
+      echo ">$WORKget_gfs_task/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
+      echo "echo "${get_gfs_task} task is completed" >> $WORKget_gfs_task/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
       echo "if [ $SENDCOM = "YES" ] ; then" >> ${get_gfs_task}.sh
-      echo "  cp -f $WORK/completed/${get_gfs_task}.completed $COMOUTcompleted" >> ${get_gfs_task}.sh
+      echo "  cp -f $WORKget_gfs_task/${get_gfs_task}.completed $COMOUTcompleted" >> ${get_gfs_task}.sh
       echo "fi" >> ${get_gfs_task}.sh
       chmod +x ${get_gfs_task}.sh
       echo "${DATA}/${get_gfs_task}.sh" >> run_get_all_gens_atmos_poe.sh
@@ -235,16 +231,17 @@ if [ $get_gefs = yes ] ; then
         fhr_beg=$(( fhr_end - 18 ))
       fi
       get_gefs_task=get_data_gefs_c${ihour}z_${fhr_range}
+      WORKget_gefs_task=$DATA/$get_gefs_task
       >${get_gefs_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_gefs_task}.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs $ihour $fhr_beg $fhr_end" >> ${get_gefs_task}.sh
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs $WORKget_gefs_task $ihour $fhr_beg $fhr_end" >> ${get_gefs_task}.sh
         echo "export err=\$?; err_chk" >> ${get_gefs_task}.sh
         # Indicate this task is completed for restart
-        echo ">$WORK/completed/${get_gefs_task}.completed" >> ${get_gefs_task}.sh
-        echo "echo "${get_gefs_task} task is completed" >> $WORK/completed/${get_gefs_task}.completed" >> ${get_gefs_task}.sh
+        echo ">$WORKget_gefs_task/${get_gefs_task}.completed" >> ${get_gefs_task}.sh
+        echo "echo "${get_gefs_task} task is completed" >> $WORKget_gefs_task/${get_gefs_task}.completed" >> ${get_gefs_task}.sh
         echo "if [ $SENDCOM = YES ] ; then" >> ${get_gefs_task}.sh
-        echo "  cp -f $WORK/completed/${get_gefs_task}.completed $COMOUTcompleted" >> ${get_gefs_task}.sh
+        echo "  cp -f $WORKget_gefs_task/${get_gefs_task}.completed $COMOUTcompleted" >> ${get_gefs_task}.sh
         echo "fi" >> ${get_gefs_task}.sh
         chmod +x ${get_gefs_task}.sh
         echo "${DATA}/${get_gefs_task}.sh" >> run_get_all_gens_atmos_poe.sh
@@ -259,16 +256,17 @@ fi
 if [ $get_gefs_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_gefs_apcp24h_task=get_data_gefs_apcp24h_c${ihour}z_fhrrange1
+    WORKget_gefs_apcp24h_task=$DATA/$get_gefs_apcp24h_task
     >${get_gefs_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_apcp24h_task}.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_apcp24h $ihour 0 384" >> ${get_gefs_apcp24h_task}.sh
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_apcp24h $WORKget_gefs_apcp24h_task $ihour 0 384" >> ${get_gefs_apcp24h_task}.sh
         echo "export err=\$?; err_chk" >> ${get_gefs_apcp24h_task}.sh
         # Indicate this task is completed for restart
-        echo ">$WORK/completed/${get_gefs_apcp24h_task}.completed" >> ${get_gefs_apcp24h_task}.sh
-        echo "echo "${get_gefs_apcp24h_task} task is completed" >> $WORK/completed/${get_gefs_apcp24h_task}.completed" >> ${get_gefs_apcp24h_task}.sh
+        echo ">$WORKget_gefs_apcp24h_task/${get_gefs_apcp24h_task}.completed" >> ${get_gefs_apcp24h_task}.sh
+        echo "echo "${get_gefs_apcp24h_task} task is completed" >> $WORKget_gefs_apcp24h_task/${get_gefs_apcp24h_task}.completed" >> ${get_gefs_apcp24h_task}.sh
         echo "if [ $SENDCOM = YES ] ; then" >> ${get_gefs_apcp24h_task}.sh
-        echo "  cp -f $WORK/completed/${get_gefs_apcp24h_task}.completed $COMOUTcompleted" >> ${get_gefs_apcp24h_task}.sh
+        echo "  cp -f $WORKget_gefs_apcp24h_task/${get_gefs_apcp24h_task}.completed $COMOUTcompleted" >> ${get_gefs_apcp24h_task}.sh
         echo "fi" >> ${get_gefs_apcp24h_task}.sh
         chmod +x ${get_gefs_apcp24h_task}.sh
         echo "${DATA}/${get_gefs_apcp24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -282,16 +280,17 @@ fi
 if [ $get_gefs_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_gefs_snow24h_task=get_gefs_snow24h_c${ihour}z_fhrrange1
+    WORKget_gefs_snow24h_task=$DATA/$get_gefs_snow24h_task
     >${get_gefs_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_snow24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_snow24h $ihour 0 384" >> ${get_gefs_snow24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_snow24h $WORKget_gefs_snow24h_task $ihour 0 384" >> ${get_gefs_snow24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_gefs_snow24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_gefs_snow24h_task}.completed" >> ${get_gefs_snow24h_task}.sh
-      echo "echo "${get_gefs_snow24h_task} task is completed" >> $WORK/completed/${get_gefs_snow24h_task}.completed" >> ${get_gefs_snow24h_task}.sh
+      echo ">$WORKget_gefs_snow24h_task/${get_gefs_snow24h_task}.completed" >> ${get_gefs_snow24h_task}.sh
+      echo "echo "${get_gefs_snow24h_task} task is completed" >> $WORKget_gefs_snow24h_task/${get_gefs_snow24h_task}.completed" >> ${get_gefs_snow24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_gefs_snow24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_gefs_snow24h_task}.completed $COMOUTcompleted" >> ${get_gefs_snow24h_task}.sh
+      echo "  cp -f $WORKget_gefs_snow24h_task/${get_gefs_snow24h_task}.completed $COMOUTcompleted" >> ${get_gefs_snow24h_task}.sh
       echo "fi" >> ${get_gefs_snow24h_task}.sh
       chmod +x ${get_gefs_snow24h_task}.sh
       echo "${DATA}/${get_gefs_snow24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -305,16 +304,17 @@ fi
 if [ $get_gefs_icec24h = yes ] ; then
   for ihour in 00; do
     get_gefs_icec24h_task=get_data_gefs_icec24h_c${ihour}z_fhrrange1
+    WORKget_gefs_icec24h_task=$DATA/$get_gefs_icec24h_task
     >${get_gefs_icec24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_icec24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h $ihour 00 384" >> ${get_gefs_icec24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h $WORKget_gefs_icec24h_task $ihour 00 384" >> ${get_gefs_icec24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_gefs_icec24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_gefs_icec24h_task}.completed" >> ${get_gefs_icec24h_task}.sh
-      echo "echo "${get_gefs_icec24h_task} task is completed" >> $WORK/completed/${get_gefs_icec24h_task}.completed" >> ${get_gefs_icec24h_task}.sh
+      echo ">$WORKget_gefs_icec24h_task/${get_gefs_icec24h_task}.completed" >> ${get_gefs_icec24h_task}.sh
+      echo "echo "${get_gefs_icec24h_task} task is completed" >> $WORKget_gefs_icec24h_task/${get_gefs_icec24h_task}.completed" >> ${get_gefs_icec24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_gefs_icec24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_gefs_icec24h_task}.completed $COMOUTcompleted" >> ${get_gefs_icec24h_task}.sh
+      echo "  cp -f $WORKget_gefs_icec24h_task/${get_gefs_icec24h_task}.completed $COMOUTcompleted" >> ${get_gefs_icec24h_task}.sh
       echo "fi" >> ${get_gefs_icec24h_task}.sh
       chmod +x ${get_gefs_icec24h_task}.sh
       echo "${DATA}/${get_gefs_icec24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -328,16 +328,17 @@ fi
 if [ $get_gefs_sst24h = yes ] ; then
   for ihour in 00 12; do
     get_gefs_sst24h_task=get_data_gefs_sst24h_c${ihour}z_fhrrange1
+    WORKget_gefs_sst24h_task=$DATA/$get_gefs_sst24h_task
     >${get_gefs_sst24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_sst24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h $ihour 0 384" >> ${get_gefs_sst24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h $WORKget_gefs_sst24h_task $ihour 0 384" >> ${get_gefs_sst24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_gefs_sst24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_gefs_sst24h_task}.completed" >> ${get_gefs_sst24h_task}.sh
-      echo "echo "${get_gefs_sst24h_task} task is completed" >> $WORK/completed/${get_gefs_sst24h_task}.completed" >> ${get_gefs_sst24h_task}.sh
+      echo ">$WORKget_gefs_sst24h_task/${get_gefs_sst24h_task}.completed" >> ${get_gefs_sst24h_task}.sh
+      echo "echo "${get_gefs_sst24h_task} task is completed" >> $WORKget_gefs_sst24h_task/${get_gefs_sst24h_task}.completed" >> ${get_gefs_sst24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_gefs_sst24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_gefs_sst24h_task}.completed $COMOUTcompleted" >> ${get_gefs_sst24h_task}.sh
+      echo "  cp -f $WORKget_gefs_sst24h_task/${get_gefs_sst24h_task}.completed $COMOUTcompleted" >> ${get_gefs_sst24h_task}.sh
       echo "fi" >> ${get_gefs_sst24h_task}.sh
       chmod +x ${get_gefs_sst24h_task}.sh
       echo "${DATA}/${get_gefs_sst24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -359,16 +360,17 @@ if [ $get_cmce = yes ] ; then
           fhr_beg=$(( fhr_end - 36 ))
       fi
       get_cmce_task=get_data_cmce_c${ihour}z_${fhr_range}
+      WORKget_cmce_task=$DATA/$get_cmce_task
       >${get_cmce_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_cmce_task}.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce $ihour $fhr_beg $fhr_end" >> ${get_cmce_task}.sh
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce $WORKget_cmce_task $ihour $fhr_beg $fhr_end" >> ${get_cmce_task}.sh
         echo "export err=\$?; err_chk" >> ${get_cmce_task}.sh
         # Indicate this task is completed for restart
-        echo ">$WORK/completed/${get_cmce_task}.completed" >> ${get_cmce_task}.sh
-        echo "echo "${get_cmce_task} task is completed" >> $WORK/completed/${get_cmce_task}.completed" >> ${get_cmce_task}.sh
+        echo ">$WORKget_cmce_task/${get_cmce_task}.completed" >> ${get_cmce_task}.sh
+        echo "echo "${get_cmce_task} task is completed" >> $WORKget_cmce_task/${get_cmce_task}.completed" >> ${get_cmce_task}.sh
         echo "if [ $SENDCOM = YES ] ; then" >> ${get_cmce_task}.sh
-        echo "  cp -f $WORK/completed/${get_cmce_task}.completed $COMOUTcompleted" >> ${get_cmce_task}.sh
+        echo "  cp -f $WORKget_cmce_task/${get_cmce_task}.completed $COMOUTcompleted" >> ${get_cmce_task}.sh
         echo "fi" >> ${get_cmce_task}.sh
         chmod +x ${get_cmce_task}.sh
         echo "${DATA}/${get_cmce_task}.sh" >> run_get_all_gens_atmos_poe.sh
@@ -391,15 +393,16 @@ if [ $get_cmce_apcp06h = yes ] ; then
         fhr_beg=$(( fhr_end - 18 ))
       fi
       get_cmce_apcp06h_task=get_data_cmce_apcp06h_c${ihour}z_${fhr_range}
+      WORKget_cmce_apcp06h_task=$DATA/$get_cmce_apcp06h_task
       >${get_cmce_apcp06h_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_cmce_apcp06h_task}.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $ihour $fhr_beg $fhr_end" >> ${get_cmce_apcp06h_task}.sh
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $WORKget_cmce_apcp06h_task $ihour $fhr_beg $fhr_end" >> ${get_cmce_apcp06h_task}.sh
         # Indicate this task is completed for restart
-        echo ">$WORK/completed/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
-        echo "echo "${get_cmce_apcp06h_task} task is completed" >> $WORK/completed/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
+        echo ">$WORKget_cmce_apcp06h_task/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
+        echo "echo "${get_cmce_apcp06h_task} task is completed" >> $WORKget_cmce_apcp06h_task/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
         echo "if [ $SENDCOM = YES ] ; then" >> ${get_cmce_apcp06h_task}.sh
-        echo "  cp -f $WORK/completed/${get_cmce_apcp06h_task}.completed $COMOUTcompleted" >> ${get_cmce_apcp06h_task}.sh
+        echo "  cp -f $WORKget_cmce_apcp06h_task/${get_cmce_apcp06h_task}.completed $COMOUTcompleted" >> ${get_cmce_apcp06h_task}.sh
         echo "fi" >> ${get_cmce_apcp06h_task}.sh
         chmod +x ${get_cmce_apcp06h_task}.sh
         echo "${DATA}/${get_cmce_apcp06h_task}.sh" >> run_get_all_gens_atmos_poe.sh
@@ -415,16 +418,17 @@ fi
 if [ $get_cmce_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_cmce_apcp24h_task=get_data_cmce_apcp24h_c${ihour}z_fhrrange1
+    WORKget_cmce_apcp24h_task=$DATA/$get_cmce_apcp24h_task
     >${get_cmce_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_cmce_apcp24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp24h $ihour 0 384" >> ${get_cmce_apcp24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp24h $WORKget_cmce_apcp24h_task $ihour 0 384" >> ${get_cmce_apcp24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_cmce_apcp24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_cmce_apcp24h_task}.completed" >> ${get_cmce_apcp24h_task}.sh
-      echo "echo "${get_cmce_apcp24h_task} task is completed" >> $WORK/completed/${get_cmce_apcp24h_task}.completed" >> ${get_cmce_apcp24h_task}.sh
+      echo ">$WORKget_cmce_apcp24h_task/${get_cmce_apcp24h_task}.completed" >> ${get_cmce_apcp24h_task}.sh
+      echo "echo "${get_cmce_apcp24h_task} task is completed" >> $WORKget_cmce_apcp24h_task/${get_cmce_apcp24h_task}.completed" >> ${get_cmce_apcp24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_cmce_apcp24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_cmce_apcp24h_task}.completed $COMOUTcompleted" >> ${get_cmce_apcp24h_task}.sh
+      echo "  cp -f $WORKget_cmce_apcp24h_task/${get_cmce_apcp24h_task}.completed $COMOUTcompleted" >> ${get_cmce_apcp24h_task}.sh
       echo "fi" >> ${get_cmce_apcp24h_task}.sh
       chmod +x ${get_cmce_apcp24h_task}.sh
       echo "${DATA}/${get_cmce_apcp24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -438,16 +442,17 @@ fi
 if [ $get_cmce_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_cmce_snow24h_task=get_data_cmce_snow24h_c${ihour}z_fhrrange1
+    WORKget_cmce_snow24h_task=$DATA/$get_cmce_snow24h_task
     >${get_cmce_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_cmce_snow24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_snow24h $ihour 0 384" >> ${get_cmce_snow24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_snow24h $WORKget_cmce_snow24h_task $ihour 0 384" >> ${get_cmce_snow24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_cmce_snow24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_cmce_snow24h_task}.completed" >> ${get_cmce_snow24h_task}.sh
-      echo "echo "${get_cmce_snow24h_task} task is completed" >> $WORK/completed/${get_cmce_snow24h_task}.completed" >> ${get_cmce_snow24h_task}.sh
+      echo ">$WORKget_cmce_snow24h_task/${get_cmce_snow24h_task}.completed" >> ${get_cmce_snow24h_task}.sh
+      echo "echo "${get_cmce_snow24h_task} task is completed" >> $WORKget_cmce_snow24h_task/${get_cmce_snow24h_task}.completed" >> ${get_cmce_snow24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_cmce_snow24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_cmce_snow24h_task}.completed $COMOUTcompleted" >> ${get_cmce_snow24h_task}.sh
+      echo "  cp -f $WORKget_cmce_snow24h_task/${get_cmce_snow24h_task}.completed $COMOUTcompleted" >> ${get_cmce_snow24h_task}.sh
       echo "fi" >> ${get_cmce_snow24h_task}.sh
       chmod +x ${get_cmce_snow24h_task}.sh
       echo "${DATA}/${get_cmce_snow24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -473,15 +478,16 @@ if [ $get_ecme = yes ] ; then
           fhr_end=360
       fi
       get_ecme_task=get_data_ecme_c${ihour}z_${fhr_range}
+      WORKget_ecme_task=$DATA/$get_ecme_task
       > ${get_ecme_task}.sh
       if [ ! -e $COMOUTcompleted/${get_ecme_task}.completed ] ; then
-        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme $ihour $fhr_beg $fhr_end" >> ${get_ecme_task}.sh
+        echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme $WORKget_ecme_task $ihour $fhr_beg $fhr_end" >> ${get_ecme_task}.sh
         echo "export err=\$?; err_chk" >> ${get_ecme_task}.sh
         # Indicate this task is completed for restart
-        echo ">$WORK/completed/${get_ecme_task}.completed" >> ${get_ecme_task}.sh
-        echo "echo "${get_ecme_task} task is completed" >> $WORK/completed/${get_ecme_task}.completed" >> ${get_ecme_task}.sh
+        echo ">$WORKget_ecme_task/${get_ecme_task}.completed" >> ${get_ecme_task}.sh
+        echo "echo "${get_ecme_task} task is completed" >> $WORKget_ecme_task/${get_ecme_task}.completed" >> ${get_ecme_task}.sh
         echo "if [ $SENDCOM = YES ] ; then" >> ${get_ecme_task}.sh
-        echo " cp -f $WORK/completed/${get_ecme_task}.completed $COMOUTcompleted" >> ${get_ecme_task}.sh
+        echo " cp -f $WORKget_ecme_task/${get_ecme_task}.completed $COMOUTcompleted" >> ${get_ecme_task}.sh
         echo "fi" >> ${get_ecme_task}.sh
         chmod +x ${get_ecme_task}.sh
         echo "${DATA}/${get_ecme_task}.sh" >> run_get_all_gens_atmos_poe.sh
@@ -496,16 +502,17 @@ fi
 if [ $get_ecme_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_ecme_apcp24h_task=get_data_ecme_apcp24h_c${ihour}z_fhrrange1
+    WORKget_ecme_apcp24h_task=$DATA/$get_ecme_apcp24h_task
     >${get_ecme_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_ecme_apcp24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_apcp24h $ihour 0 360" >> ${get_ecme_apcp24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_apcp24h $WORKget_ecme_apcp24h_task $ihour 0 360" >> ${get_ecme_apcp24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_ecme_apcp24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_ecme_apcp24h_task}.completed" >> ${get_ecme_apcp24h_task}.sh
-      echo "echo "${get_ecme_apcp24h_task} task is completed" >> $WORK/completed/${get_ecme_apcp24h_task}.completed" >> ${get_ecme_apcp24h_task}.sh
+      echo ">$WORKget_ecme_apcp24h_task/${get_ecme_apcp24h_task}.completed" >> ${get_ecme_apcp24h_task}.sh
+      echo "echo "${get_ecme_apcp24h_task} task is completed" >> $WORKget_ecme_apcp24h_task/${get_ecme_apcp24h_task}.completed" >> ${get_ecme_apcp24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_ecme_apcp24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_ecme_apcp24h_task}.completed $COMOUTcompleted" >> ${get_ecme_apcp24h_task}.sh
+      echo "  cp -f $WORKget_ecme_apcp24h_task/${get_ecme_apcp24h_task}.completed $COMOUTcompleted" >> ${get_ecme_apcp24h_task}.sh
       echo "fi" >> ${get_ecme_apcp24h_task}.sh
       chmod +x ${get_ecme_apcp24h_task}.sh
       echo "${DATA}/${get_ecme_apcp24h_task}.sh" >> run_get_all_gens_derived_poe.sh
@@ -519,16 +526,17 @@ fi
 if [ $get_ecme_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_ecme_snow24h_task=get_data_ecme_snow24h_c${ihour}z_fhrrange1
+    WORKget_ecme_snow24h_task=$DATA/$get_ecme_snow24h_task
     >${get_ecme_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_ecme_snow24h_task}.completed ] ; then
-      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_snow24h $ihour 0 384" >> ${get_ecme_snow24h_task}.sh
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_snow24h $WORKget_ecme_snow24h_task $ihour 0 384" >> ${get_ecme_snow24h_task}.sh
       echo "export err=\$?; err_chk" >> ${get_ecme_snow24h_task}.sh
       # Indicate this task is completed for restart
-      echo ">$WORK/completed/${get_ecme_snow24h_task}.completed" >> ${get_ecme_snow24h_task}.sh
-      echo "echo "${get_ecme_snow24h_task} task is completed" >> $WORK/completed/${get_ecme_snow24h_task}.completed" >> ${get_ecme_snow24h_task}.sh
+      echo ">$WORKget_ecme_snow24h_task/${get_ecme_snow24h_task}.completed" >> ${get_ecme_snow24h_task}.sh
+      echo "echo "${get_ecme_snow24h_task} task is completed" >> $WORKget_ecme_snow24h_task/${get_ecme_snow24h_task}.completed" >> ${get_ecme_snow24h_task}.sh
       echo "if [ $SENDCOM = YES ] ; then" >> ${get_ecme_snow24h_task}.sh
-      echo "  cp -f $WORK/completed/${get_ecme_snow24h_task}.completed $COMOUTcompleted" >> ${get_ecme_snow24h_task}.sh
+      echo "  cp -f $WORKget_ecme_snow24h_task/${get_ecme_snow24h_task}.completed $COMOUTcompleted" >> ${get_ecme_snow24h_task}.sh
       echo "fi" >> ${get_ecme_snow24h_task}.sh
       chmod +x ${get_ecme_snow24h_task}.sh
       echo "${DATA}/${get_ecme_snow24h_task}.sh" >> run_get_all_gens_derived_poe.sh
