@@ -298,40 +298,44 @@ fi
 # Build sub-task scripts for GEFS 24h sea ice
 #********************************************
 if [ $get_gefs_icec24h = yes ] ; then
-  >get_data_gefs_icec24h.sh
-  # Check for restart: if this task has been completed in the previous run, then skip it
-  if [ ! -e $COMOUTcompleted/get_data_gefs_icec24h.completed ] ; then
-    echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h" >> get_data_gefs_icec24h.sh
-    echo "export err=\$?; err_chk" >> get_data_gefs_icec24h.sh
-    # Indicate this task is completed for restart
-    echo ">$WORK/completed/get_data_gefs_icec24h.completed" >> get_data_gefs_icec24h.sh
-    echo "echo "get_data_gefs_icec24h task is completed" >> $WORK/completed/get_data_gefs_icec24h.completed" >> get_data_gefs_icec24h.sh
-    echo "if [ $SENDCOM = YES ] ; then" >> get_data_gefs_icec24h.sh
-    echo "  cp -f $WORK/completed/get_data_gefs_icec24h.completed $COMOUTcompleted" >> get_data_gefs_icec24h.sh
-    echo "fi" >> get_data_gefs_icec24h.sh
-    chmod +x get_data_gefs_icec24h.sh
-    echo "${DATA}/get_data_gefs_icec24h.sh" >> run_get_all_gens_icec24h_poe.sh
-  fi
+  for ihour in 00; do
+    >get_data_gefs${ihour}_00_384_icec24h.sh
+    # Check for restart: if this task has been completed in the previous run, then skip it
+    if [ ! -e $COMOUTcompleted/get_data_gefs_${ihour}_00_384_icec24h.completed ] ; then
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h $ihour 00 384" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "export err=\$?; err_chk" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      # Indicate this task is completed for restart
+      echo ">$WORK/completed/get_data_gefs_${ihour}_00_384_icec24h.completed" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "echo "get_data_gefs_${ihour}_00_384_icec24h task is completed" >> $WORK/completed/get_data_gefs_${ihour}_00_384_icec24h.completed" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "if [ $SENDCOM = YES ] ; then" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "  cp -f $WORK/completed/get_data_gefs_${ihour}_00_384_icec24h.completed $COMOUTcompleted" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "fi" >> get_data_gefs_${ihour}_00_384_icec24h.sh
+      chmod +x get_data_gefs_${ihour}_00_384_icec24h.sh
+      echo "${DATA}/get_data_gefs_${ihour}_00_384_icec24h.sh" >> run_get_all_gens_icec24h_poe.sh
+    fi
+  done
 fi
 
 #****************************************
 # Build sub-task scripts for GEFS 24h SST
 #****************************************
 if [ $get_gefs_sst24h = yes ] ; then
-  >get_data_gefs_sst24h.sh
-  # Check for restart: if this task has been completed in the previous run, then skip it
-  if [ ! -e $COMOUTcompleted/get_data_gefs_sst24h.completed ] ; then
-    echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h" >> get_data_gefs_sst24h.sh
-    echo "export err=\$?; err_chk" >> get_data_gefs_sst24h.sh
-    # Indicate this task is completed for restart
-    echo ">$WORK/completed/get_data_gefs_sst24h.completed" >> get_data_gefs_sst24h.sh
-    echo "echo "get_data_gefs_sst24h task is completed" >> $WORK/completed/get_data_gefs_sst24h.completed" >> get_data_gefs_sst24h.sh
-    echo "if [ $SENDCOM = YES ] ; then" >> get_data_gefs_sst24h.sh
-    echo "  cp -f $WORK/completed/get_data_gefs_sst24h.completed $COMOUTcompleted" >> get_data_gefs_sst24h.sh
-    echo "fi" >> get_data_gefs_sst24h.sh
-    chmod +x get_data_gefs_sst24h.sh
-    echo "${DATA}/get_data_gefs_sst24h.sh" >> run_get_all_gens_sst24h_poe.sh
+  for ihour in 00 12; do
+    >get_data_gefs_${ihour}_00_384_sst24h.sh
+    # Check for restart: if this task has been completed in the previous run, then skip it
+    if [ ! -e $COMOUTcompleted/get_data_gefs_${ihour}_00_384_sst24h.completed ] ; then
+      echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h $ihour 0 384" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "export err=\$?; err_chk" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      # Indicate this task is completed for restart
+      echo ">$WORK/completed/get_data_gefs_${ihour}_00_384_sst24h.completed" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "echo "get_data_gefs_${ihour}_00_384_sst24h task is completed" >> $WORK/completed/get_data_gefs_sst24h.completed" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "if [ $SENDCOM = YES ] ; then" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "  cp -f $WORK/completed/get_data_gefs_${ihour}_00_384_sst24h.completed $COMOUTcompleted" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "fi" >> get_data_gefs_${ihour}_00_384_sst24h.sh
+      chmod +x get_data_gefs_${ihour}_00_384_sst24h.sh
+      echo "${DATA}/get_data_gefs_${ihour}_00_384_sst24h.sh" >> run_get_all_gens_sst24h_poe.sh
   fi
+  done
 fi
 
 #*******************************************

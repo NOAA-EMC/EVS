@@ -1194,7 +1194,7 @@ if [ $modnam = gefs_sst24h ] ; then
     export ihour
     export mb
     export accum=24
-    for ihour in 00 12 ; do
+    for ihour in $gens_ihour ; do
        for mb in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 ; do
          if [ $ihour = 00 ] ; then
            export leads='024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384'
