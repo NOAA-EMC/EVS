@@ -75,6 +75,14 @@ export ENS_LIST=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
 export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
 
 mkdir -p $WORK/completed
+
+#*************************************************************
+# Build 2 poe scripts to collect their sub-tasks, respectively
+#*************************************************************
+>run_get_all_gens_atmos_poe.sh
+>run_get_all_gens_derived_poe.sh
+
+
 ##############################################
 # Work through observations
 ##############################################
@@ -188,32 +196,30 @@ if [ $get_osi_saf = yes ] ; then
 fi
 
 ##############################################
-# Work through GFS forecasts
+# Work through forecasts
 ##############################################
+
+#*******************************************
+# Build sub-task scripts for GFS atmosphere
+#*******************************************
 if [ $get_gfs = yes ] ; then
-  # Check for restart: if this task has been completed in the previous run, then skip it
-  if [ ! -e $COMOUTcompleted/get_gfs_data.completed ] ; then
-    $USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs
-    export err=$?; err_chk
-
-    # Indicate this task is completed for restart
-    >$WORK/completed/get_gfs_data.completed
-    echo "get_gfs_data task is completed" >> $WORK/completed/get_gfs_data.completed
-    if [ $SENDCOM = "YES" ] ; then
-      cp -f $WORK/completed/get_gfs_data.completed $COMOUTcompleted
+  for ihour in 00; do
+    get_gfs_task=get_data_gfs_data_c${ihour}z_fhrrange1
+    # Check for restart: if this task has been completed in the previous run, then skip it
+    if [ ! -e $COMOUTcompleted/${get_gfs_task}.completed ] ; then
+      echo "$USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs $ihour 24 384" >> ${get_gfs_task}.sh
+      echo "export err=$?; err_chk" >> ${get_gfs_task}.sh
+      # Indicate this task is completed for restart
+      echo ">$WORK/completed/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
+      echo "echo "${get_gfs_task} task is completed" >> $WORK/completed/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
+      echo "if [ $SENDCOM = "YES" ] ; then" >> ${get_gfs_task}.sh
+      echo "  cp -f $WORK/completed/${get_gfs_task}.completed $COMOUTcompleted" >> ${get_gfs_task}.sh
+      echo "fi" >> ${get_gfs_task}.sh
+      chmod +x ${get_gfs_task}.sh
+      echo "${DATA}/${get_gfs_task}.sh" >> run_get_all_gens_atmos_poe.sh
     fi
-  fi
+  done
 fi
-
-
-##############################################
-# Work through ensemble forecasts
-##############################################
-#*************************************************************
-# Build 2 poe scripts to collect their sub-tasks, respectively
-#*************************************************************
->run_get_all_gens_atmos_poe.sh
->run_get_all_gens_derived_poe.sh
 
 #*******************************************
 # Build sub-task scripts for GEFS atmosphere

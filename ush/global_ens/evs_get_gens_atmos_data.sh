@@ -1064,8 +1064,10 @@ fi
 # Get GFS 00Z forecasts 500mb Geopotential Heights for headline score comparison
 #################################################################################
 if [ $modnam = gfs ] ; then
-  for ihour in 00 ; do
-    for hhh in 024 048 072 096 120 144 168 192 216 240 264 288 312 336 360 384 ; do     
+  for ihour in $gens_ihour ; do
+    hhh=$fhr_beg
+    while [ $hhh -le $fhr_end ]; do
+      typeset -Z3 hhh
       gfs=$COMINgfs/gfs.$vday/${ihour}/atmos/gfs.t${ihour}z.pgrb2.1p00.f${hhh}
       if [ ! -s $gfs ]; then
         echo "WARNING: $gfs is not available"
@@ -1084,6 +1086,7 @@ if [ $modnam = gfs ] ; then
           fi
         fi
       fi
+      hhh=$(expr $hhh + 24)
     done
   done
 fi
