@@ -41,6 +41,7 @@ export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}
 # Process OSI-SAF ice data (using Mallory's python scripts)
 ############################################################
 if [ $modnam = osi_saf ] ; then
+  export WORKtask=$WORKtask
   INITDATEm1=$($NDATE -24 ${INITDATE}00 | cut -c1-8)
   osisaf_comout_file=${COMOUTosi_saf}/osi_saf.amsr3.${INITDATEm1}00to${INITDATE}00_G004.nc
   if [ -s $osisaf_comout_file ]; then
