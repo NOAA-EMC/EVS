@@ -35,6 +35,8 @@ export vdate=${vdate:-$vday$ihour}
 mkdir -p $WORKtask
 cd $WORKtask
 
+export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}
+
 ############################################################
 # Process OSI-SAF ice data (using Mallory's python scripts)
 ############################################################
@@ -159,7 +161,7 @@ if [ $modnam = ccpa ] ; then
     done
 
     if [ -s ${WORKtask}/ccpa24/ccpa1 ] && [ -s ${WORKtask}/ccpa24/ccpa2 ] && [ -s ${WORKtask}/ccpa24/ccpa3 ] && [ -s ${WORKtask}/ccpa24/ccpa4 ] ; then
-      ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_obsCCPA24h.conf
+      ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_obsCCPA24h.conf
       if [ $SENDCOM = "YES" ] ; then
         if [ -s $output_base/ccpa.t12z.grid3.24h.f00.nc ]; then
           cp -v $output_base/ccpa.t12z.grid3.24h.f00.nc $COMOUTgefs/.
@@ -186,8 +188,8 @@ if [ $modnam = prepbufr ] ; then
         echo ">$WORKtask/prepbufr.${vday}/gdas.t${ihour}z.prepbufr" >> run_pb2nc.${ihour}.sh
         echo "split_by_subset $COMINobsproc/gdas.${vday}/${ihour}/atmos/gdas.t${ihour}z.prepbufr" >> run_pb2nc.${ihour}.sh
         echo "cat $WORKtask/ADPUPA $WORKtask/ADPSFC $WORKtask/SFCSHP >> $WORKtask/prepbufr.${vday}/gdas.t${ihour}z.prepbufr" >> run_pb2nc.${ihour}.sh
-        echo "${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${GRID2OBS_CONF}/Pb2nc_obsGFS_Prepbufr.conf" >> run_pb2nc.${ihour}.sh
-        echo "${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${GRID2OBS_CONF}/Pb2nc_obsGFS_Prepbufr_Profile.conf" >> run_pb2nc.${ihour}.sh
+        echo "${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2obs/Pb2nc_obsGFS_Prepbufr.conf" >> run_pb2nc.${ihour}.sh
+        echo "${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2obs/Pb2nc_obsGFS_Prepbufr_Profile.conf" >> run_pb2nc.${ihour}.sh
       else
         echo "WARNING: $COMINobsproc/gdas.${vday}/${ihour}/atmos/gdas.t${ihour}z.prepbufr is not available"
         if [ $SENDMAIL = YES ]; then
@@ -799,7 +801,7 @@ if [ $modnam = gefs_apcp24h ] ; then
         done
         lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
         if [ ! -z $lead ]; then
-          ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_APCP24h.conf
+          ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstGEFS_APCP24h.conf
         fi
         unset lead_arr
       done
@@ -855,7 +857,7 @@ if [ $modnam = cmce_apcp24h ] ; then
          done
          lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
          if [ ! -z $lead ]; then
-           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstCMCE_APCP24h.conf
+           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstCMCE_APCP24h.conf
          fi
          unset lead_arr
       done
@@ -902,7 +904,7 @@ if [ $modnam = ecme_apcp24h ] ; then
        done
        lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
        if [ ! -z $lead ]; then
-         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstECME_APCP24h.conf
+         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstECME_APCP24h.conf
        fi
        unset lead_arr
      done
@@ -952,7 +954,7 @@ if [ $modnam = gefs_snow24h ] ; then
        lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
        if [ ! -z $lead ]; then
          for snow in WEASD SNOD ; do
-           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_SNOW24h.conf
+           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstGEFS_SNOW24h.conf
          done
        fi
        unset lead_arr
@@ -1003,7 +1005,7 @@ if [ $modnam = cmce_snow24h ] ; then
        lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
        if [ ! -z $lead ]; then
          for snow in WEASD SNOD ; do
-           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_SNOW24h.conf
+           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstGEFS_SNOW24h.conf
          done
        fi
        unset lead_arr
@@ -1052,7 +1054,7 @@ if [ $modnam = ecme_snow24h ] ; then
        done
        lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
        if [ ! -z $lead ]; then
-         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstECME_SNOW24h.conf
+         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstECME_SNOW24h.conf
        fi
        unset lead_arr
      done
@@ -1106,7 +1108,7 @@ if [ $modnam = gefs_icec24h ] ; then
        done
        lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
        if [ ! -z $lead ]; then
-         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_ICEC.conf
+         ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstGEFS_ICEC.conf
        fi
        unset lead_arr
      done
@@ -1162,7 +1164,7 @@ if [ $modnam = gefs_sst24h ] ; then
          done
          lead=$(echo $(echo ${lead_arr[@]}) | tr ' ' ',')
          if [ ! -z $lead ]; then
-           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/PcpCombine_fcstGEFS_SST24h.conf
+           ${METPLUS_PATH}/ush/run_metplus.py -c ${PARMevs}/metplus_config/machine.conf -c ${CONF_PREP}/atmos_grid2grid/PcpCombine_fcstGEFS_SST24h.conf
          fi
          unset lead_arr
        done

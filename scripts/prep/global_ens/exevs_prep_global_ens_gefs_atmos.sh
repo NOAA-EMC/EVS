@@ -69,11 +69,6 @@ export run_mpi=${run_mpi:-'yes'}
 export CLIMO=$FIXevs/climos/atmos
 export MASKS=$FIXevs/mask
 
-export GRID2GRID_CONF=$PARMevs/metplus_config/stats/${COMPONENT}/${RUN}_grid2grid
-export GRID2OBS_CONF=$PARMevs/metplus_config/stats/${COMPONENT}/${RUN}_grid2obs
-export ENS_LIST=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
-export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
-
 mkdir -p $WORK/completed
 
 ##############################################
