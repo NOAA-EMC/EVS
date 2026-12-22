@@ -76,13 +76,6 @@ export CONF_PREP=$PARMevs/metplus_config/prep/${COMPONENT}/atmos_grid2grid
 
 mkdir -p $WORK/completed
 
-#*************************************************************
-# Build 2 poe scripts to collect their sub-tasks, respectively
-#*************************************************************
->run_get_all_gens_atmos_poe.sh
->run_get_all_gens_derived_poe.sh
-
-
 ##############################################
 # Work through observations
 ##############################################
@@ -200,7 +193,6 @@ if [ $get_gfs = yes ] ; then
   for ihour in 00; do
     get_gfs_task=get_data_gfs_data_c${ihour}z_fhrrange1
     WORKget_gfs_task=$DATA/$get_gfs_task
-    >${get_gfs_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gfs_task}.completed ] ; then
       echo "$USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs $WORKget_gfs_task $ihour 24 384" >> ${get_gfs_task}.sh
@@ -232,7 +224,6 @@ if [ $get_gefs = yes ] ; then
       fi
       get_gefs_task=get_data_gefs_c${ihour}z_${fhr_range}
       WORKget_gefs_task=$DATA/$get_gefs_task
-      >${get_gefs_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_gefs_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs $WORKget_gefs_task $ihour $fhr_beg $fhr_end" >> ${get_gefs_task}.sh
@@ -257,7 +248,6 @@ if [ $get_gefs_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_gefs_apcp24h_task=get_data_gefs_apcp24h_c${ihour}z_fhrrange1
     WORKget_gefs_apcp24h_task=$DATA/$get_gefs_apcp24h_task
-    >${get_gefs_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_apcp24h_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_apcp24h $WORKget_gefs_apcp24h_task $ihour 0 384" >> ${get_gefs_apcp24h_task}.sh
@@ -281,7 +271,6 @@ if [ $get_gefs_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_gefs_snow24h_task=get_gefs_snow24h_c${ihour}z_fhrrange1
     WORKget_gefs_snow24h_task=$DATA/$get_gefs_snow24h_task
-    >${get_gefs_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_snow24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_snow24h $WORKget_gefs_snow24h_task $ihour 0 384" >> ${get_gefs_snow24h_task}.sh
@@ -305,7 +294,6 @@ if [ $get_gefs_icec24h = yes ] ; then
   for ihour in 00; do
     get_gefs_icec24h_task=get_data_gefs_icec24h_c${ihour}z_fhrrange1
     WORKget_gefs_icec24h_task=$DATA/$get_gefs_icec24h_task
-    >${get_gefs_icec24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_icec24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_icec24h $WORKget_gefs_icec24h_task $ihour 00 384" >> ${get_gefs_icec24h_task}.sh
@@ -329,7 +317,6 @@ if [ $get_gefs_sst24h = yes ] ; then
   for ihour in 00 12; do
     get_gefs_sst24h_task=get_data_gefs_sst24h_c${ihour}z_fhrrange1
     WORKget_gefs_sst24h_task=$DATA/$get_gefs_sst24h_task
-    >${get_gefs_sst24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gefs_sst24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh gefs_sst24h $WORKget_gefs_sst24h_task $ihour 0 384" >> ${get_gefs_sst24h_task}.sh
@@ -361,7 +348,6 @@ if [ $get_cmce = yes ] ; then
       fi
       get_cmce_task=get_data_cmce_c${ihour}z_${fhr_range}
       WORKget_cmce_task=$DATA/$get_cmce_task
-      >${get_cmce_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_cmce_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce $WORKget_cmce_task $ihour $fhr_beg $fhr_end" >> ${get_cmce_task}.sh
@@ -394,7 +380,6 @@ if [ $get_cmce_apcp06h = yes ] ; then
       fi
       get_cmce_apcp06h_task=get_data_cmce_apcp06h_c${ihour}z_${fhr_range}
       WORKget_cmce_apcp06h_task=$DATA/$get_cmce_apcp06h_task
-      >${get_cmce_apcp06h_task}.sh
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_cmce_apcp06h_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $WORKget_cmce_apcp06h_task $ihour $fhr_beg $fhr_end" >> ${get_cmce_apcp06h_task}.sh
@@ -419,7 +404,6 @@ if [ $get_cmce_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_cmce_apcp24h_task=get_data_cmce_apcp24h_c${ihour}z_fhrrange1
     WORKget_cmce_apcp24h_task=$DATA/$get_cmce_apcp24h_task
-    >${get_cmce_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_cmce_apcp24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp24h $WORKget_cmce_apcp24h_task $ihour 0 384" >> ${get_cmce_apcp24h_task}.sh
@@ -443,7 +427,6 @@ if [ $get_cmce_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_cmce_snow24h_task=get_data_cmce_snow24h_c${ihour}z_fhrrange1
     WORKget_cmce_snow24h_task=$DATA/$get_cmce_snow24h_task
-    >${get_cmce_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_cmce_snow24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_snow24h $WORKget_cmce_snow24h_task $ihour 0 384" >> ${get_cmce_snow24h_task}.sh
@@ -479,7 +462,6 @@ if [ $get_ecme = yes ] ; then
       fi
       get_ecme_task=get_data_ecme_c${ihour}z_${fhr_range}
       WORKget_ecme_task=$DATA/$get_ecme_task
-      > ${get_ecme_task}.sh
       if [ ! -e $COMOUTcompleted/${get_ecme_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme $WORKget_ecme_task $ihour $fhr_beg $fhr_end" >> ${get_ecme_task}.sh
         echo "export err=\$?; err_chk" >> ${get_ecme_task}.sh
@@ -503,7 +485,6 @@ if [ $get_ecme_apcp24h = yes ] ; then
   for ihour in 00 12 ; do
     get_ecme_apcp24h_task=get_data_ecme_apcp24h_c${ihour}z_fhrrange1
     WORKget_ecme_apcp24h_task=$DATA/$get_ecme_apcp24h_task
-    >${get_ecme_apcp24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_ecme_apcp24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_apcp24h $WORKget_ecme_apcp24h_task $ihour 0 360" >> ${get_ecme_apcp24h_task}.sh
@@ -527,7 +508,6 @@ if [ $get_ecme_snow24h = yes ] ; then
   for ihour in 00 12 ; do
     get_ecme_snow24h_task=get_data_ecme_snow24h_c${ihour}z_fhrrange1
     WORKget_ecme_snow24h_task=$DATA/$get_ecme_snow24h_task
-    >${get_ecme_snow24h_task}.sh
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_ecme_snow24h_task}.completed ] ; then
       echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh ecme_snow24h $WORKget_ecme_snow24h_task $ihour 0 384" >> ${get_ecme_snow24h_task}.sh
