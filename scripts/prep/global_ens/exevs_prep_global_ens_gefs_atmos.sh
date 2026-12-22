@@ -191,7 +191,7 @@ if [ $get_gfs = yes ] ; then
     # Check for restart: if this task has been completed in the previous run, then skip it
     if [ ! -e $COMOUTcompleted/${get_gfs_task}.completed ] ; then
       echo "$USHevs/${COMPONENT}/evs_get_gens_${RUN}_data.sh gfs $WORKget_gfs_task $ihour 24 384" >> ${get_gfs_task}.sh
-      echo "export err=$?; err_chk" >> ${get_gfs_task}.sh
+      echo "export err=\$?; err_chk" >> ${get_gfs_task}.sh
       # Indicate this task is completed for restart
       echo ">$WORKget_gfs_task/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
       echo "echo "${get_gfs_task} task is completed" >> $WORKget_gfs_task/${get_gfs_task}.completed" >> ${get_gfs_task}.sh
@@ -378,6 +378,7 @@ if [ $get_cmce_apcp06h = yes ] ; then
       # Check for restart: if this task has been completed in the previous run, then skip it
       if [ ! -e $COMOUTcompleted/${get_cmce_apcp06h_task}.completed ] ; then
         echo "$USHevs/global_ens/evs_get_gens_atmos_data.sh cmce_apcp06h $WORKget_cmce_apcp06h_task $ihour $fhr_beg $fhr_end" >> ${get_cmce_apcp06h_task}.sh
+        echo "export err=\$?; err_chk" >> ${get_cmce_apcp06h_task}.sh
         # Indicate this task is completed for restart
         echo ">$WORKget_cmce_apcp06h_task/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
         echo "echo "${get_cmce_apcp06h_task} task is completed" >> $WORKget_cmce_apcp06h_task/${get_cmce_apcp06h_task}.completed" >> ${get_cmce_apcp06h_task}.sh
