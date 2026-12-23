@@ -296,11 +296,7 @@ if [ $get_gefs_icec24h = yes ] ; then
     for i in {1..8}; do
       fhr_range="fhrrange${i}"
       fhr_end=$(( i * 48 ))
-      if (( i == 1 )); then
-        fhr_beg=24
-      else
-        fhr_beg=$(( fhr_end - 36 ))
-      fi
+      fhr_beg=$(( fhr_end - 24 ))
       get_gefs_icec24h_task=get_data_gefs_icec24h_c${ihour}z_${fhr_range}
       WORKget_gefs_icec24h_task=$DATA/$get_gefs_icec24h_task
       # Check for restart: if this task has been completed in the previous run, then skip it
