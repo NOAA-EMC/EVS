@@ -1147,7 +1147,7 @@ if [ $modnam = gefs_sst24h ] ; then
          done
          lead_chk_list=${lead_chk_list% }
          typeset -a lead_arr
-         for lead_chk in $leads; do
+         for lead_chk in $lead_chk_list; do
            file1=gefs.ens${mb}.t${ihour}z.grid3.f${lead_chk}.grib2
            if [ $lead_chk -ge 108 ]; then
              file2=gefs.ens${mb}.t${ihour}z.grid3.f$(printf '%03d' $((lead_chk-6))).grib2
